@@ -1,0 +1,9 @@
+
+pyserial
+pynput
+opencv-python
+numpy
+ultralytics
+pyzbar
+pillow
+
