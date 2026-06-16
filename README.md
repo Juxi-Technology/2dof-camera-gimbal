@@ -170,9 +170,3 @@ After locking, the system selects targets based on:
 - **Operating Voltage**: 4V-7.4V (typical 6V)
 - **Stall Torque**: 2.3kg·cm at 6V
 - **Protocol**: Half-duplex async serial (TTL)
-
----
-
-## 🛡 License
-
-This project is for learning and research use only.
