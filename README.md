@@ -134,12 +134,19 @@ For detailed tutorials, check the [docs/tutorials/](docs/tutorials/) directory:
   - [04-Advanced-Features-and-Tracking.md](docs/tutorials/en/04-Advanced-Features-and-Tracking.md) - Detailed tracking features
   - [05-Troubleshooting.md](docs/tutorials/en/05-Troubleshooting.md) - Common problems and solutions
 
-- Chinese tutorials in [docs/tutorials/cn/](docs/tutorials/cn/):
+- Chinese (Simplified) tutorials in [docs/tutorials/cn/](docs/tutorials/cn/):
   - [01-快速开始指南.md](docs/tutorials/cn/01-快速开始指南.md) - 快速开始指南
   - [02-硬件与环境准备.md](docs/tutorials/cn/02-硬件与环境准备.md) - 硬件清单和环境准备
   - [03-基础使用.md](docs/tutorials/cn/03-基础使用.md) - 键盘控制和基础使用
   - [04-高级功能与追踪.md](docs/tutorials/cn/04-高级功能与追踪.md) - 高级功能和追踪详解
   - [05-故障排除.md](docs/tutorials/cn/05-故障排除.md) - 常见问题和解决方法
+
+- Chinese (Traditional) tutorials in [docs/tutorials/hk/](docs/tutorials/hk/):
+  - [01-快速開始指南.md](docs/tutorials/hk/01-快速開始指南.md) - 快速开始指南
+  - [02-硬件與環境準備.md](docs/tutorials/hk/02-硬件與環境準備.md) - 硬件清单和环境准备
+  - [03-基礎使用.md](docs/tutorials/hk/03-基礎使用.md) - 键盘控制和基础使用
+  - [04-高級功能與追蹤.md](docs/tutorials/hk/04-高級功能與追蹤.md) - 高级功能和追踪详解
+  - [05-故障排除.md](docs/tutorials/hk/05-故障排除.md) - 常见问题和解决方法
 
 ---
 
