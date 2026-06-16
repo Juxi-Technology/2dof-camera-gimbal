@@ -127,11 +127,19 @@ python examples/auto_tracking_demo.py --camera 0 --port COM3 --color red
 
 详细教程请查看 [docs/tutorials/](docs/tutorials/) 目录：
 
-- [01-快速开始指南.md](docs/tutorials/01-快速开始指南.md) - 快速上手使用
-- [02-硬件与环境准备.md](docs/tutorials/02-硬件与环境准备.md) - 硬件清单和环境配置
-- [03-基础使用.md](docs/tutorials/03-基础使用.md) - 键盘控制和基础操作
-- [04-高级功能与追踪.md](docs/tutorials/04-高级功能与追踪.md) - 自动追踪功能详解
-- [05-故障排除.md](docs/tutorials/05-故障排除.md) - 常见问题解答
+- 英文教程在 [docs/tutorials/en/](docs/tutorials/en/):
+  - [01-Quick-Start-Guide.md](docs/tutorials/en/01-Quick-Start-Guide.md) - Quick start guide
+  - [02-Hardware-and-Environment.md](docs/tutorials/en/02-Hardware-and-Environment.md) - Hardware list and environment setup
+  - [03-Basic-Usage.md](docs/tutorials/en/03-Basic-Usage.md) - Keyboard control and basic operation
+  - [04-Advanced-Features-and-Tracking.md](docs/tutorials/en/04-Advanced-Features-and-Tracking.md) - Detailed tracking features
+  - [05-Troubleshooting.md](docs/tutorials/en/05-Troubleshooting.md) - Common problems and solutions
+
+- 中文教程在 [docs/tutorials/cn/](docs/tutorials/cn/):
+  - [01-快速开始指南.md](docs/tutorials/cn/01-快速开始指南.md) - 快速上手使用
+  - [02-硬件与环境准备.md](docs/tutorials/cn/02-硬件与环境准备.md) - 硬件清单和环境准备
+  - [03-基础使用.md](docs/tutorials/cn/03-基础使用.md) - 键盘控制和基础使用
+  - [04-高级功能与追踪.md](docs/tutorials/cn/04-高级功能与追踪.md) - 高级功能和追踪详解
+  - [05-故障排除.md](docs/tutorials/cn/05-故障排除.md) - 常见问题和解决方法
 
 ---
 
