@@ -1,15 +1,12 @@
-
-# Basic Usage
-
-This section provides detailed information about basic gimbal control methods and workflows, to help users get comfortable with basic operations.
+This chapter describes in detail the gimbal's basic control methods and usage workflow to help users get familiar with basic operations.
 
 ---
 
-## Control Mode Overview
+## Control Modes Overview
 
 The gimbal system supports two main control modes:
-1. Keyboard control: Manual gimbal control via keyboard keys
-2. Automatic tracking: System automatically identifies and tracks targets
+1. Keyboard control: manually control the gimbal's movement with keyboard keys
+2. Automatic tracking: the system automatically detects and tracks the target
 
 ---
 
@@ -17,94 +14,99 @@ The gimbal system supports two main control modes:
 
 ### Keyboard Shortcuts
 
-These are the keyboard shortcuts available in the main program:
+The following keyboard shortcuts are available in the main program:
 
-| Key | Function Description |
-|-----|----------|
-| Arrow ← | Pan gimbal left |
-| Arrow → | Pan gimbal right |
-| Arrow ↑ | Tilt gimbal up |
-| Arrow ↓ | Tilt gimbal down |
-| C | Connect or disconnect gimbal |
-| R | Return gimbal to center (initial position) |
+| Key | Function |
+|---|---|
+| Arrow key ← | Pan the gimbal left |
+| Arrow key → | Pan the gimbal right |
+| Arrow key ↑ | Tilt the gimbal up |
+| Arrow key ↓ | Tilt the gimbal down |
+| C | Connect or disconnect the gimbal |
+| R | Return the gimbal to center (initial position) |
 | 1 | Switch to face tracking mode |
 | 2 | Switch to color tracking mode |
-| T | Lock/start tracking target |
+| T | Lock / start tracking the target |
 | S | Stop tracking |
-| X | Color mode: Track red objects |
-| Y | Color mode: Track green objects |
-| Z | Color mode: Track blue objects |
-| Q | Quit program |
+| X | Color mode: track red objects |
+| Y | Color mode: track green objects |
+| Z | Color mode: track blue objects |
+| Q | Quit the program |
+
 
 ### Standalone Keyboard Control Example
 
-You can also practice using the standalone keyboard control program:
+You can also practice with the standalone keyboard control program:
 
-```bash
+```python
 python examples/keyboard_control.py --port COM3
 ```
 
-This program only provides basic gimbal control, good for beginners to get started.
+This program only provides basic gimbal control functions and is suitable for beginners.
 
 ---
 
-## Basic Operation Flow
+## Basic Operation Workflow
 
-### Startup and Connection
+### Launching and Connecting
 
-1. Launch the main program with the following command:
-   ```bash
-   python examples/auto_tracking_demo.py --camera 0 --port COM3
-   ```
-2. After program startup, press `C` to connect gimbal
-3. Observe if servos respond normally, see Troubleshooting section if issues occur
+1. Start the main program with the following command:
+
+```python
+python examples/auto_tracking_demo.py --camera 0 --port COM3
+```
+
+1. After the program starts, press `C` to connect the gimbal
+2. Check whether the servos respond normally; if anything is wrong, refer to the troubleshooting chapter
 
 ### Manual Control Practice
 
-1. Press arrow keys, observe if gimbal motion is as expected
-2. Practice moving gimbal to various positions
-3. Press `R` to return to center
-4. Familiarize with gimbal minimum and maximum position limits
-
-Recommended practice exercises:
-- Exercise 1: Move gimbal to leftmost, rightmost, upmost, downmost positions to get comfortable with range
-- Exercise 2: Return to center from arbitrary positions, observe if return is smooth
-- Exercise 3: Try fine adjustments, familiarize with servo movement precision
+1. Press the arrow keys and check whether the gimbal moves as expected
+2. Practice moving the gimbal to different positions with the arrow keys
+3. Press `R` to return the gimbal to center
+4. Get familiar with the gimbal's minimum and maximum position limits
+The following exercises are recommended:
+- Exercise 1: Move the gimbal to the four extreme positions (leftmost, rightmost, topmost, bottommost) to get familiar with its position range
+- Exercise 2: Return to center from any position and check whether the recentering is smooth
+- Exercise 3: Try fine adjustments to get familiar with the servos' movement precision
 
 ---
 
 ## Basic Example Programs
 
-The project provides several progressive examples for learning:
+The project provides several example programs of increasing difficulty for learning:
 
 ### Camera Only
 
-```bash
+```python
 python examples/01_camera_only.py --camera 0
 ```
-This program only opens the camera, displays real-time feed, no gimbal control. Good for verifying camera functionality.
+
+This program only opens the camera and displays the live feed; it does not involve gimbal control. It is suitable for verifying that the camera works properly.
 
 ### Gimbal Only
 
-```bash
+```python
 python examples/02_gimbal_only.py --port COM3
 ```
-This program only provides gimbal control, no camera. Good for verifying servo and driver connection.
 
-### Camera and Gimbal Together
+This program only provides gimbal control and does not involve the camera. It is suitable for verifying that the servos and driver board are connected properly.
 
-```bash
+### Camera and Gimbal Combined
+
+```python
 python examples/03_simple_gimbal_camera.py --camera 0 --port COM3
 ```
-This program combines camera display and gimbal control, allows observing feed and gimbal coordination.
+
+This program combines camera display with gimbal control, so you can observe how the video feed and the gimbal work together.
 
 ---
 
 ## Usage Notes
 
-During operation, please note the following:
-1. After connecting gimbal, confirm servos are enabled
-2. Avoid leaving gimbal at limit positions for extended periods during manual control
-3. Avoid forcefully hitting gimbal mount during operation
-4. Immediately power off and inspect if abnormal servo vibration or noise occurs
-5. Recommend disconnecting power when not using for extended periods
+During use, note the following points:
+1. After connecting the gimbal, make sure the servo power supply is connected
+2. During manual control, avoid leaving the gimbal at extreme positions for extended periods
+3. Avoid bumping or knocking the gimbal bracket during operation
+4. If the servos jitter abnormally or make unusual noises, cut the power immediately and check
+5. If the device will not be used for a long time, disconnect the power supply

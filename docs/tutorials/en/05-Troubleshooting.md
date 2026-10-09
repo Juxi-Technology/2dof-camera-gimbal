@@ -1,226 +1,238 @@
-
-# Troubleshooting
-
-This section summarizes common problems and solutions to help users quickly diagnose and resolve various issues encountered during use.
+This chapter summarizes common problems and solutions to help users quickly diagnose and resolve various issues encountered during use.
 
 ---
 
 ## Hardware Issues
 
-### Servo Not Responding
-**Possible Causes:**
-1. Servo power not connected
-2. Poor connection between servo and driver board
+### Servos Not Responding
+
+**Possible causes:**
+1. The servo power supply is not connected
+2. Poor connection between the servos and the driver board
 3. Serial port connection failed
-4. Servo not enabled
-
+4. The servos are not enabled
 **Solutions:**
-1. Check that servo power is correctly connected and powered
-2. Check that servo and driver board wires are secure
+1. Check that the servo power supply is connected correctly and powered on
+2. Check that the cables between the servos and the driver board are firmly connected
 3. Run `examples/diagnostic.py` to view diagnostic information
-4. Ensure you pressed `C` to connect gimbal and servos are enabled
+4. Make sure you have pressed `C` to connect the gimbal and that the servos are enabled
 
-### Servo Movement Reversed
-**Possible Causes:**
-- Servo mounting direction or program control parameters need adjustment
+### Servo Movement Direction Is Reversed
 
+**Possible causes:**
+- The servo mounting direction or the program's control parameters need adjustment
 **Solutions:**
-Modify the `calculate_move` method in `src/trackers/tracking_controller.py`, invert the respective parameters:
+Modify the `calculate_move` method in `src/trackers/tracking_controller.py` and negate the corresponding parameters:
+
+# If pan is reversed
 
 ```python
-# If left/right reversed
 delta_pan = -int(self.kp_pan * err_x)
+```
 
-# If up/down reversed
+# If tilt is reversed
+
+```python
 delta_tilt = -int(self.kp_tilt * err_y)
 ```
 
-### Servo Vibration
-**Possible Causes:**
-- Tracking parameters too sensitive
-- Dead zone range too small
-- Servo overload or insufficient power
+### Servo Jitter
 
+**Possible causes:**
+- Tracking parameters are too sensitive
+- The dead zone is too small
+- The servo load is too heavy or the power supply is insufficient
 **Solutions:**
-1. Increase `dead_zone` parameter
+1. Increase the `dead_zone` parameter
 2. Increase `min_move_interval`
 3. Decrease `kp_pan` and `kp_tilt`
-4. Check power voltage is normal
+4. Check whether the power supply voltage is normal
 
-### Serial Port Connection Failed
-**Possible Causes:**
-- Driver not installed
-- Port number incorrect
-- Port in use by other program
-- Cable issue
+### Serial Port Connection Fails
 
+**Possible causes:**
+- The driver is not installed
+- The serial port name is incorrect
+- The serial port is occupied by another program
+- The cable is faulty
 **Solutions:**
-1. On Windows, check Device Manager to confirm driver is installed
-2. Run `examples/list_ports.py` to find correct port
-3. Close other programs that might be using the serial port
-4. Try changing USB port or cable
+1. On Windows, check Device Manager to confirm the driver is installed correctly
+2. Run `examples/list_ports.py` to find the correct serial port
+3. Close other programs that may be occupying the serial port
+4. Try a different USB port or cable
 
 ---
 
 ## Software Issues
 
-### Camera Won't Open
-**Possible Causes:**
-- Camera index incorrect
-- Camera in use by other program
-- Camera hardware connection issue
-- Camera driver issue
+### Camera Cannot Be Opened
 
+**Possible causes:**
+- The camera index is incorrect
+- The camera is occupied by another program
+- Camera hardware connection problems
+- Camera driver problems
 **Solutions:**
-1. Run `examples/list_cameras.py` to view available indices
-2. Close other programs that might be using the camera
-3. Check camera connection is normal
-4. Try changing USB port
+1. Run `examples/list_cameras.py` to view available camera indexes
+2. Close other programs that may be using the camera
+3. Check whether the camera is connected properly
+4. Try a different USB port
 
 ### OpenCV Errors
-**Possible Causes:**
-- OpenCV version issue
-- Dependencies installed incompletely
-- Camera hardware issue
 
+**Possible causes:**
+- OpenCV version issues
+- Incomplete installation of dependencies
+- Camera hardware problems
 **Solutions:**
-1. Try reinstalling dependencies:
-   ```bash
-   pip install --upgrade opencv-python numpy
-   ```
-2. Check Python version meets requirements (>=3.8)
-3. Examine error stack to locate problematic code
+1. Try reinstalling the dependencies:
 
-### Dependency Installation Failed
-**Possible Causes:**
-- pip version too old
-- Network connection issue
-- Permission issue
+```python
+pip install --upgrade opencv-python numpy
+```
 
+1. Check that the Python version meets the requirement (>=3.8)
+2. Read the error stack trace to locate the problematic code
+
+### Dependency Installation Fails
+
+**Possible causes:**
+- pip is too old
+- Network connection problems
+- Permission problems
 **Solutions:**
 1. Upgrade pip first:
-   ```bash
-   pip install --upgrade pip
-   ```
-2. Use Chinese mirror for faster installation:
-   ```bash
-   pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
-   ```
-3. Check network connection is normal
 
-### Program Startup Slow
-**Possible Causes:**
-- DSHOW not used on Windows
+```python
+pip install --upgrade pip
+```
+
+1. Use a domestic mirror to speed things up:
+
+```python
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+1. Check whether the network connection is working
+
+### Program Starts Slowly
+
+**Possible causes:**
+- DSHOW is not used on Windows
 - Camera hardware initialization takes time
-
 **Solutions:**
-1. Confirm code uses `cv2.CAP_DSHOW` as camera backend
-2. Check for other programs using the camera
-3. Wait a few seconds, camera initialization usually takes time
+1. Confirm that the code uses `cv2.CAP_DSHOW` as the camera backend
+2. Check whether another program is using the camera
+3. Wait a few seconds; camera initialization usually takes some time
 
 ---
 
 ## Tracking Issues
 
-### Target Detection Inaccurate
-**When Using Color Tracking:**
-- Check target color and background have clear contrast
-- Adjust color parameters (in `src/detectors/color_detector.py`)
-- Ensure lighting is adequate and uniform
+### Inaccurate Target Detection
 
-**When Using Face Tracking:**
-- Lighting should be adequate, avoid backlighting
-- Face should face camera directly
-- Maintain appropriate distance
+**For color tracking:**
+- Check that the target color contrasts clearly with the background
+- Adjust the color parameters (in `src/detectors/color_detector.py`)
+- Make sure the lighting is adequate and even
+**For face tracking:**
+- Ensure adequate lighting and avoid backlight
+- The face should be facing the camera directly
+- Keep an appropriate distance
 
-### Gimbal Doesn't Move While Tracking
-**Possible Causes:**
-1. Gimbal not connected
-2. Target not locked
-3. Target within dead zone
-4. Program error
+### Gimbal Does Not Move During Tracking
+
+**Possible causes:**
+1. The gimbal is not connected
+2. The target is not locked
+3. The target is within the dead zone
+4. A program error occurred
+**Solutions:**
+1. Make sure you have pressed `C` to connect the gimbal
+2. Make sure you have pressed `T` to lock the target
+3. Check the console output for error messages
+4. Check whether the target is within `dead_zone`
+
+### Tracking Direction Is Reversed
 
 **Solutions:**
-1. Confirm you pressed `C` to connect gimbal
-2. Confirm you pressed `T` to lock target
-3. Check console output for error messages
-4. Verify target is not within `dead_zone` range
+Refer to the solution for "Servo Movement Direction Is Reversed".
 
-### Tracking Direction Reversed
-**Solutions:**
-Refer to "Servo Movement Reversed" solutions above.
-
-### Tracking Vibration
-**Solutions:**
-Refer to "Servo Vibration" solutions above.
-
-### Target Locking Failed
-**Possible Causes:**
-1. Target not in center of frame at lock time
-2. Target too small or color not distinct
-3. Target not detected
+### Tracking Jitter
 
 **Solutions:**
-1. Ensure target is in center of frame when locking
-2. Target size appropriate, can be detected correctly
-3. Examine console output to confirm target detected
-4. Readjust target position and try locking again
+Refer to the solution for "Servo Jitter".
+
+### Target Lock Fails
+
+**Possible causes:**
+1. The target is not in the center of the frame when locking
+2. The target is too small or its color is not distinct
+3. No target is detected
+**Solutions:**
+1. Make sure the target is in the center of the frame when locking
+2. Use an appropriately sized target that can be detected correctly
+3. Check the console output to confirm whether the target is detected
+4. Adjust the target position and lock again
 
 ---
 
-## Using Diagnostic Tools
+## Using the Diagnostic Tool
 
-### Using Diagnostic Program
-The system provides comprehensive diagnostic tools that can test the entire system hardware:
+### Running the Diagnostic Program
 
-```bash
+The system provides a comprehensive diagnostic tool that can test the hardware of the entire system:
+
+```python
 python examples/diagnostic.py --camera 0 --port COM3
 ```
 
-Diagnostic program will test in sequence:
-1. Camera working normally
-2. Serial port connects properly
-3. Servos respond properly
-
-Diagnostic completion will display test results to help locate issues.
+The diagnostic program tests the following in sequence:
+1. Whether the camera works properly
+2. Whether the serial port connects properly
+3. Whether the servos respond properly
+When the tests are complete, it displays the results to help you locate the problem.
 
 ### Viewing Debug Output
-While program runs, console outputs relevant debug information including:
-- Detected target information
+
+While the program runs, the console outputs relevant debug information, including:
+- Information about detected targets
 - Target coordinates
 - Error values
 - Gimbal movement commands
 - Any error messages
-
-Careful observation of these outputs helps quickly locate issues.
+Carefully observing this output helps you locate problems quickly.
 
 ---
 
 ## Recovery Methods
 
-### Return Gimbal to Safe Position
-- Press `R` to return to center
+### Return the Gimbal to a Safe Position
+
+- Press `R` to return the gimbal to center
 - Or call `gimbal.return_to_center()`
 
 ### Reset All Settings
+
 - Press `S` to stop tracking
 - Press `R` to return to center
-- Lock target again
+- Lock the target again
 
-### Recalibrate
-If tracking performance is significantly poor, you can:
-1. Adjust tracking parameters
-2. Lock target again
-3. Restart program if needed
-4. Check hardware connections
+### Recalibration
+
+If tracking performance is seriously poor, you can:
+1. Adjust the tracking parameters
+2. Lock the target again
+3. Restart the program if necessary
+4. Check the hardware connections
 
 ---
 
 ## Getting Help
 
-If the above methods cannot resolve the issue, please record the following information:
-- Operating system info
+If the above methods do not solve the problem, please record the following information:
+- Operating system information
 - Python version
 - Detailed error information
-- Steps to reproduce issue
+- Steps to reproduce the problem
 - Results of running diagnostic

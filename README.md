@@ -127,26 +127,17 @@ python examples/auto_tracking_demo.py --camera 0 --port COM3 --color red
 
 For detailed tutorials, check the [docs/tutorials/](docs/tutorials/) directory:
 
-- English tutorials in [docs/tutorials/en/](docs/tutorials/en/):
-  - [01-Quick-Start-Guide.md](docs/tutorials/en/01-Quick-Start-Guide.md) - Quick start guide
-  - [02-Hardware-and-Environment.md](docs/tutorials/en/02-Hardware-and-Environment.md) - Hardware list and environment setup
-  - [03-Basic-Usage.md](docs/tutorials/en/03-Basic-Usage.md) - Keyboard control and basic operation
-  - [04-Advanced-Features-and-Tracking.md](docs/tutorials/en/04-Advanced-Features-and-Tracking.md) - Detailed tracking features
-  - [05-Troubleshooting.md](docs/tutorials/en/05-Troubleshooting.md) - Common problems and solutions
-
-- Chinese (Simplified) tutorials in [docs/tutorials/cn/](docs/tutorials/cn/):
-  - [01-快速开始指南.md](docs/tutorials/cn/01-快速开始指南.md) - 快速开始指南
-  - [02-硬件与环境准备.md](docs/tutorials/cn/02-硬件与环境准备.md) - 硬件清单和环境准备
-  - [03-基础使用.md](docs/tutorials/cn/03-基础使用.md) - 键盘控制和基础使用
-  - [04-高级功能与追踪.md](docs/tutorials/cn/04-高级功能与追踪.md) - 高级功能和追踪详解
-  - [05-故障排除.md](docs/tutorials/cn/05-故障排除.md) - 常见问题和解决方法
-
-- Chinese (Traditional) tutorials in [docs/tutorials/hk/](docs/tutorials/hk/):
-  - [01-快速開始指南.md](docs/tutorials/hk/01-快速開始指南.md) - 快速开始指南
-  - [02-硬件與環境準備.md](docs/tutorials/hk/02-硬件與環境準備.md) - 硬件清单和环境准备
-  - [03-基礎使用.md](docs/tutorials/hk/03-基礎使用.md) - 键盘控制和基础使用
-  - [04-高級功能與追蹤.md](docs/tutorials/hk/04-高級功能與追蹤.md) - 高级功能和追踪详解
-  - [05-故障排除.md](docs/tutorials/hk/05-故障排除.md) - 常见问题和解决方法
+- English tutorials in [docs/tutorials/en/](docs/tutorials/en/README.md)
+- [简体中文 (Simplified Chinese)](docs/tutorials/cn/README.md)
+- [繁體中文 (Traditional Chinese)](docs/tutorials/hk/README.md)
+- [日本語 (Japanese)](docs/tutorials/ja/README.md)
+- [한국어 (Korean)](docs/tutorials/ko/README.md)
+- [Deutsch (German)](docs/tutorials/de/README.md)
+- [Français (French)](docs/tutorials/fr/README.md)
+- [Español (Spanish)](docs/tutorials/es/README.md)
+- [Italiano (Italian)](docs/tutorials/it/README.md)
+- [Português (Brasil)](docs/tutorials/pt-br/README.md)
+- [Português (Portugal)](docs/tutorials/pt-pt/README.md)
 
 ---
 

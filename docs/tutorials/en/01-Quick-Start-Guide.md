@@ -1,123 +1,127 @@
-
-# Quick Start Guide
-
-This guide provides a quick way to get up and running with the 2-DOF camera gimbal system.
+> For users whose hardware is already assembled and who want to quickly try out the features
 
 ---
 
 ## Step 0: Find Available Devices
 
-Before starting, we need to locate the correct camera and serial port.
+Before we start, we need to find the correct camera and serial port.
 
-### Find Available Cameras
-```bash
+### Find an Available Camera
+
+```python
 python examples/list_cameras.py
 ```
 
-The program will list all available cameras and their indices. Note the index of the camera you want to use (usually 0).
+The program lists all available cameras and their indexes; note the index you need (usually 0).
 
-### Find Available Serial Ports
-```bash
+### Find an Available Serial Port
+
+```python
 python examples/list_ports.py
 ```
 
-The program will list all available serial ports. Note the serial port device name (COM3 on Windows, /dev/ttyUSB0 on Linux).
+The program lists all available serial ports — COM3, COM4, etc. on Windows, and /dev/ttyUSB0, etc. on Linux.
 
 ---
 
 ## Step 1: Install Dependencies
 
-```bash
+```python
 pip install -r requirements.txt
 ```
 
 ---
 
-## Step 2: Run Step-by-Step Examples (Optional but Recommended)
+## Step 2: Run the Step-by-Step Tutorials in Order (Optional but Recommended)
 
-To better understand the system, we recommend running these programs in order:
+To better understand the system, it is recommended to run these programs in order:
+1. **01_camera_only.py** - Show the camera feed only, without connecting the gimbal
 
-1. **01_camera_only.py** - Display camera feed only, no gimbal control
-   ```bash
-   python examples/01_camera_only.py --camera 0
-   ```
-   Verify your camera is working properly.
+```python
+python examples/01_camera_only.py --camera 0
+```
 
-2. **02_gimbal_only.py** - Control gimbal only, no camera
-   ```bash
-   python examples/02_gimbal_only.py --port COM3
-   ```
-   Verify your gimbal and driver are working properly.
+Purpose: verify that the camera works properly
+1. **02_gimbal_only.py** - Control the gimbal only, without connecting the camera
 
-3. **03_simple_gimbal_camera.py** - Camera and gimbal together
-   ```bash
-   python examples/03_simple_gimbal_camera.py --camera 0 --port COM3
-   ```
-   Manual control of gimbal while viewing camera feed.
+```python
+python examples/02_gimbal_only.py --port COM3
+```
 
-4. **04_color_track_simple.py** - Simple color tracking without locking
-   ```bash
-   python examples/04_color_track_simple.py --camera 0 --port COM3 --color red
-   ```
-   Basic automatic tracking demo.
+Purpose: verify that the servos and driver board are connected properly
+1. **03_simple_gimbal_camera.py** - Camera and gimbal combined
+
+```python
+python examples/03_simple_gimbal_camera.py --camera 0 --port COM3
+```
+
+Purpose: control the gimbal manually while viewing the camera feed
+1. **04_color_track_simple.py** - Simple color tracking (no locking)
+
+```python
+python examples/04_color_track_simple.py --camera 0 --port COM3 --color red
+```
+
+Purpose: the most basic automatic tracking demo
 
 ---
 
-## Step 3: Run Full Program
+## Step 3: Run the Full Program
 
-When you're comfortable with the basics, run the full automatic tracking program:
+Once you are familiar with the basic features, run the full automatic tracking program:
 
-```bash
+```python
 python examples/auto_tracking_demo.py --camera 0 --port COM3 --color red
 ```
 
 ---
 
-## Keyboard Shortcuts
+## Full Program Keyboard Shortcuts
+
 
 | Key | Function |
-|-----|---------|
-| `1` | Switch to face tracking mode |
-| `2` | Switch to color tracking mode |
-| `C` | Connect gimbal |
-| `R` | Return gimbal to center |
-| `T` | Lock/start tracking target |
-| `S` | Stop tracking |
-| `X` | Color mode: Red |
-| `Y` | Color mode: Green |
-| `Z` | Color mode: Blue |
-| `Q` | Quit program |
+|---|---|
+| 1 | Switch to face tracking mode |
+| 2 | Switch to color tracking mode |
+| C | Connect the gimbal |
+| R | Return the gimbal to center |
+| T | Lock / start tracking the target |
+| S | Stop tracking |
+| X | Color mode: red |
+| Y | Color mode: green |
+| Z | Color mode: blue |
+| Q | Quit the program |
+
 
 ---
 
-## Quick Tracking Usage
+## Quick Walkthrough
 
-### Color Tracking
-1. Press `C` to connect gimbal
+### Try Color Tracking
+
+1. Press `C` to connect the gimbal
 2. Press `2` to enter color tracking mode
-3. Place target color object in center of frame
-4. Press `T` to lock target
-5. Move target, observe gimbal following
+3. Move a red object (or another color) to the center of the frame
+4. Press `T` to lock the target
+5. Move the object and watch the gimbal follow
 
-### Face Tracking
-1. Press `C` to connect gimbal
+### Try Face Tracking
+
+1. Press `C` to connect the gimbal
 2. Press `1` to enter face tracking mode
-3. Position face in center of frame
-4. Press `T` to lock target
-5. Move face, observe gimbal following
+3. Place your face in the center of the frame
+4. Press `T` to lock the target
+5. Move your face and watch the gimbal follow
 
 ---
 
-## Common Quick Questions
+## Quick Answers to Common Questions
 
-Q: Program says serial port not found?
-A: Run `list_ports.py` to find the correct port, then use the `--port` parameter.
-
-Q: Camera won't open?
-A: Run `list_cameras.py` to find correct index, use `--camera` parameter.
-
-Q: Gimbal doesn't move?
-A: Confirm you pressed `C` to connect, and gimbal power is connected.
-
-Q: Tracking direction reversed?
-A: See Troubleshooting section.
+Q: The program says it cannot find the serial port?
+A: Run `list_ports.py` to see the available serial ports, then specify one with the `--port` parameter.
+Q: The camera will not open?
+A: Run `list_cameras.py` to see the available cameras, then specify the index with the `--camera` parameter.
+Q: The gimbal does not move?
+A: Make sure you have pressed `C` to connect the gimbal and that the servo power supply is switched on.
+Q: The tracking direction is reversed?
+A: See the troubleshooting chapter.

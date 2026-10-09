@@ -1,144 +1,151 @@
-
-# Advanced Features and Tracking
-
-This section provides detailed information about automatic tracking functionality, including color tracking, face tracking, QR code tracking, as well as the target locking mechanism and parameter tuning.
+This chapter describes the system's automatic tracking features in detail, including color tracking, face tracking, and QR code tracking, as well as the target lock mechanism and parameter tuning.
 
 ---
 
-## Automatic Tracking Mode Overview
+## Automatic Tracking Modes Overview
 
 The system supports three automatic tracking modes:
-1. Color tracking: Track objects of specified colors
-2. Face tracking: Track human faces
-3. QR code tracking: Track QR codes
+1. Color tracking: track objects of a specified color
+2. Face tracking: track faces
+3. QR code tracking: track QR codes
 
 ---
 
 ## Color Tracking
 
 ### Color Selection
-The system supports tracking these colors:
+
+The system supports tracking of several colors:
 - Red
 - Green
 - Blue
+You can switch colors with keys in the program:
+- `X`: select red
+- `Y`: select green
+- `Z`: select blue
 
-You can switch colors via keyboard keys in the program:
-- `X`: Select red
-- `Y`: Select green
-- `Z`: Select blue
+### Color Tracking Workflow
 
-### Color Tracking Usage Flow
-1. Press `C` to connect gimbal
+1. Press `C` to connect the gimbal
 2. Press `2` to enter color tracking mode
-3. Place target color object in center of frame
-4. Press `T` to lock target
-5. Move target, observe gimbal following
+3. Place the object of the target color in the center of the frame
+4. Press `T` to lock the target
+5. Move the target and observe the gimbal following it
 
 ### Simple Color Tracking Example
+
 You can also use the simple color tracking example program:
 
-```bash
+```python
 python examples/04_color_track_simple.py --camera 0 --port COM3 --color red
 ```
 
-This program provides the most basic color tracking functionality, good for learning.
+This program provides the most basic color tracking functionality and is good for learning.
 
 ---
 
 ## Face Tracking
 
-### Face Tracking Principle
-The system uses OpenCV's Haar cascade classifier for face detection. When detecting a face, the system automatically calculates the target position and controls the gimbal to follow.
+### How Face Tracking Works
 
-### Face Tracking Usage Flow
-1. Press `C` to connect gimbal
+The system uses OpenCV's Haar cascade classifier for face detection. Once a face is detected, the system automatically calculates the target position and controls the gimbal to follow it.
+
+### Face Tracking Workflow
+
+1. Press `C` to connect the gimbal
 2. Press `1` to enter face tracking mode
-3. Position face in center of frame
-4. Press `T` to lock target
-5. Move face, gimbal will automatically follow
+3. Place your face in the center of the frame
+4. Press `T` to lock the target
+5. Move your face; the gimbal follows automatically
 
-### Tips for Improving Face Detection Success Rate
-- Keep lighting adequate, avoid backlighting
-- Face should face the camera directly
-- Maintain appropriate distance (1-3 meters recommended)
-- Avoid multiple face scenarios, or use locking mechanism to fix tracking target
+### Tips for Improving Face Detection
+
+- Keep the lighting adequate and avoid backlight
+- Face the camera directly
+- Keep an appropriate distance (1-3 m recommended)
+- Avoid scenes with multiple faces, or use the lock mechanism to keep the tracking target fixed
 
 ---
 
 ## QR Code Tracking
 
-QR code tracking mode uses OpenCV's QRCodeDetector for QR code identification and localization. Usage is similar to the other two tracking modes:
-
-1. Connect gimbal, enter QR code tracking mode
-2. Place QR code in center of frame, press `T` to lock
-3. Move QR code, observe gimbal following effect
+QR code tracking mode uses OpenCV's QRCodeDetector for QR code recognition and localization. It works in a similar way to the previous two tracking modes:
+1. Connect the gimbal and enter QR code tracking mode
+2. Place the QR code in the center of the frame and press `T` to lock
+3. Move the QR code and observe the gimbal following it
 
 ---
 
-## Target Locking Mechanism
+## Target Lock Mechanism
 
-### Purpose of Locking
-The target locking mechanism is a critical feature of the system, its functions include:
-- Record the target center position and size at locking
-- When multiple targets appear, prioritize the target closest to the lock point
-- Prevent frequent target switching, maintain tracking stability
+### What Locking Does
 
-### Locking Flow
-1. Place target object in center of frame
+The target lock mechanism is a key feature of the system. It:
+- Records the target's center position and size at the moment of locking
+- Prefers the target closest to the lock point when multiple targets appear
+- Prevents the target from jumping around frequently, keeping tracking stable
+
+### Locking Workflow
+
+1. Place the target object in the center of the frame
 2. Press `T` to lock
-3. After successful lock, system will prioritize tracking the target most similar to when locked
-4. Press `S` to cancel locking and stop tracking
+3. After a successful lock, the system prioritizes the target most similar to the one locked
+4. Press `S` to cancel the lock and stop tracking
 
-### Selection Logic While Locked
-During post-lock target selection, two factors are considered:
-- Distance: Distance of target center from the lock point (70% weight)
-- Size: Similarity of target size to when locked (30% weight)
-- System will select the target with highest combined score for tracking
+### Target Selection Logic After Locking
 
----
-
-## Tracking Control Parameter Tuning
-
-In `src/trackers/tracking_controller.py`, these are the tunable parameters:
-
-| Parameter Name | Default Value | Description |
-|-------|-------|------|
-| kp_pan | 0.08 | Pan tracking proportional gain |
-| kp_tilt | 0.12 | Tilt tracking proportional gain |
-| dead_zone | 30 | Dead zone range (pixels), no gimbal movement within range |
-| min_move_interval | 0.15 | Minimum movement interval (seconds), limits gimbal movement frequency |
-
-### Parameter Adjustment Methods
-- **Tracking too slow**: Increase `kp_pan` and `kp_tilt`
-- **Tracking too sensitive causing vibration**: Decrease `kp_pan` and `kp_tilt`, or increase `min_move_interval`, or increase `dead_zone`
-- **Frequent small adjustments causing vibration**: Increase `dead_zone`
-- **Direction reversed**: Change sign of `delta_pan` or `delta_tilt` in `calculate_move` method
+When selecting a target after locking, the system considers two factors:
+- Distance: how close the target center is to the lock point (weight 70%)
+- Size: how similar the target's size is to the locked size (weight 30%)
+- The system tracks the target with the highest combined score
 
 ---
 
-## Complete Example of Tracking Usage
+## Tuning Tracking Control Parameters
 
-Here is a complete usage flow example:
+The following tunable parameters are in `src/trackers/tracking_controller.py`:
 
-1. Start program:
-   ```bash
-   python examples/auto_tracking_demo.py --camera 0 --port COM3 --color red
-   ```
-2. Press `C` to connect gimbal
-3. Press `2` to select color tracking mode
-4. Place red object in center of frame
-5. Press `T` to lock target
-6. Move object, observe gimbal following effect
-7. If changing to green, press `Y` then lock again with `T`
-8. Press `S` to stop tracking, press `R` to return to center
-9. Press `Q` to quit
+| Parameter | Default | Description |
+|---|---|---|
+| kp_pan | 0.08 | Proportional gain for pan tracking |
+| kp_tilt | 0.12 | Proportional gain for tilt tracking |
+| dead_zone | 30 | Dead zone (pixels); the gimbal does not move within this range |
+| min_move_interval | 0.15 | Minimum move interval (seconds); limits how often the gimbal moves |
+
+
+### How to Adjust the Parameters
+
+- **Tracking too slow**: increase `kp_pan` and `kp_tilt`
+- **Tracking too sensitive, causing jitter**: decrease `kp_pan` and `kp_tilt`, increase `min_move_interval`, or increase `dead_zone`
+- **Frequent small adjustments causing jitter**: increase `dead_zone`
+- **Direction reversed**: change the sign of `delta_pan` or `delta_tilt` in the `calculate_move` method
+
+---
+
+## Complete Tracking Example
+
+Here is a complete usage example:
+1. Start the program:
+
+```python
+python examples/auto_tracking_demo.py --camera 0 --port COM3 --color red
+```
+
+1. Press `C` to connect the gimbal
+2. Press `2` to select color tracking mode
+3. Place the red object in the center of the frame
+4. Press `T` to lock the target
+5. Move the object and observe the gimbal following it
+6. To switch to green, press `Y` and then press `T` again to lock
+7. Press `S` to stop tracking and press `R` to return to center
+8. Press `Q` to quit
 
 ---
 
 ## Advanced Development Tips
 
-For custom functionality or secondary development, you can refer to:
-- `src/sc_servo.py`: Servo communication low level
-- `src/gimbal.py`: Gimbal control
-- `src/trackers/tracking_controller.py`: Tracking controller
-- `src/detectors/`: Various target detectors
+If you need custom features or further development, refer to:
+- `src/sc_servo.py`: low-level servo communication
+- `src/gimbal.py`: gimbal control
+- `src/trackers/tracking_controller.py`: tracking controller
+- `src/detectors/`: various target detectors
