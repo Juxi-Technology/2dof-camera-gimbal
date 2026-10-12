@@ -45,7 +45,9 @@ class AutoTrackingDemo:
         self.locked_target = None
         self.locked_target_center = None
         self.locked_target_size = None
-        
+        self.accepted_center = None
+        self.last_accept_time = 0
+
         cv2.namedWindow("Auto Tracking")
         
         print("[2/3] Initializing system...")
@@ -115,6 +117,8 @@ class AutoTrackingDemo:
             return
         
         print("  Locking onto first detected target...")
+        self.accepted_center = None
+        self.last_accept_time = 0
         ret, frame = self.cap.read()
         if ret:
             if self.current_mode == 1:
@@ -152,6 +156,8 @@ class AutoTrackingDemo:
         self.locked_target = None
         self.locked_target_center = None
         self.locked_target_size = None
+        self.accepted_center = None
+        self.last_accept_time = 0
         if self.tracking_controller:
             self.tracking_controller.clear_history()
         print("  ✓ Tracking stopped, target unlocked")
@@ -167,21 +173,64 @@ class AutoTrackingDemo:
         print("  Returning to center...")
         self.tracking_controller.return_to_center()
     
+    def merge_candidates(self, candidates):
+        groups = []
+        for cand in sorted(candidates, key=lambda c: -c['size']):
+            for g in groups:
+                ax, ay, aw, ah = g['box']
+                bx, by, bw, bh = cand['box']
+                if not (ax + aw + 40 < bx or bx + bw + 40 < ax or ay + ah + 40 < by or by + bh + 40 < ay):
+                    gx, gy = g['center']
+                    cx, cy = cand['center']
+                    total = g['size'] + cand['size']
+                    g['center'] = (int((gx * g['size'] + cx * cand['size']) / total),
+                                   int((gy * g['size'] + cy * cand['size']) / total))
+                    g['size'] = total
+                    x1 = min(ax, bx)
+                    y1 = min(ay, by)
+                    x2 = max(ax + aw, bx + bw)
+                    y2 = max(ay + ah, by + bh)
+                    g['box'] = (x1, y1, x2 - x1, y2 - y1)
+                    break
+            else:
+                groups.append(dict(cand))
+        return groups
+
     def find_best_matching_target(self, candidates):
         if not candidates:
             return None
+        candidates = self.merge_candidates(candidates)
         if self.locked_target_center is None:
             return candidates[0]
         
         lx, ly = self.locked_target_center
-        best_idx = 0
+        max_dist = min(90 + 300 * (time.time() - self.last_accept_time), 400)
+        best_idx = None
         best_score = float('inf')
+        best_center = None
         
         for i, cand in enumerate(candidates):
             cx, cy = cand['center']
+            x, y, w, h = cand['box']
+            clipped = x <= 0 or y <= 0 or x + w >= self.width or y + h >= self.height
+            if clipped:
+                if y <= 0:
+                    cy = 0
+                if y + h >= self.height:
+                    cy = self.height - 1
+                if x <= 0:
+                    cx = 0
+                if x + w >= self.width:
+                    cx = self.width - 1
             dist = (cx - lx)**2 + (cy - ly)**2
-            size_diff = 0
+            if dist ** 0.5 > max_dist:
+                continue
             if self.locked_target_size and 'size' in cand:
+                ratio = cand['size'] / self.locked_target_size
+                if ratio > 2.5 or (ratio < 0.2 and not clipped):
+                    continue
+            size_diff = 0
+            if self.locked_target_size and 'size' in cand and not clipped:
                 size_diff = abs(cand['size'] - self.locked_target_size) / max(self.locked_target_size, cand['size'], 1)
             
             score = dist * 0.7 + size_diff * 100000 * 0.3
@@ -189,8 +238,19 @@ class AutoTrackingDemo:
             if score < best_score:
                 best_score = score
                 best_idx = i
+                best_center = (cx, cy)
         
-        return candidates[best_idx]
+        if best_idx is None:
+            return None
+        best = dict(candidates[best_idx])
+        best['center'] = best_center
+        return best
+
+    def accept_target(self, center):
+        self.accepted_center = center
+        self.locked_target_center = center
+        self.last_accept_time = time.time()
+        return center
     
     def run(self):
         while True:
@@ -216,7 +276,7 @@ class AutoTrackingDemo:
                     best = self.find_best_matching_target(candidates)
                     if best:
                         x,y,w,h = best['box']
-                        cx, cy = best['center']
+                        cx, cy = self.accept_target(best['center'])
                         target_center = (cx, cy)
                         cv2.circle(annotated, (cx, cy), 12, (0,0,255), 2)
                         cv2.rectangle(annotated, (x,y), (x+w,y+h), (0,0,255), 3)
@@ -235,7 +295,7 @@ class AutoTrackingDemo:
                     
                     best = self.find_best_matching_target(candidates)
                     if best:
-                        cx, cy = best['center']
+                        cx, cy = self.accept_target(best['center'])
                         target_center = (cx, cy)
                         x, y, w, h = best['box']
                         cv2.circle(annotated, (cx, cy), 12, (0,0,255), 2)
@@ -243,6 +303,10 @@ class AutoTrackingDemo:
                         cv2.putText(annotated, "LOCKED COLOR #" + str(best['idx']), (10,140),
                                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0,255,0), 2)
             
+            if self.tracking_active and self.last_accept_time and time.time() - self.last_accept_time > 2.0:
+                print("  Target lost for 2s, stopping tracking")
+                self.stop_tracking()
+
             if self.tracking_active and target_center is not None and self.tracking_controller:
                 tx, ty = target_center
                 self.tracking_controller.update(tx, ty)

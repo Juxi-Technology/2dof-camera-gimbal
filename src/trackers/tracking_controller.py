@@ -10,9 +10,13 @@ class TrackingController:
         self.current_pan = 511
         self.current_tilt = 511
         
-        self.kp_pan = 0.08
+        self.kp_pan = 0.10
         self.kp_tilt = 0.12
-        self.dead_zone = 30
+        self.kd_pan = 0.12
+        self.kd_tilt = 0.15
+        self.dead_zone = 20
+        self.max_step_pan = 90
+        self.max_step_tilt = 70
         
         self.img_width = 640
         self.img_height = 480
@@ -23,11 +27,14 @@ class TrackingController:
         self.tilt_max = 511
         
         self.last_move_time = 0
-        self.min_move_interval = 0.15
+        self.min_move_interval = 0.06
         self.last_print_time = 0
+
+        self.prev_err_x = None
+        self.prev_err_y = None
         
-        self.x_history = collections.deque(maxlen=5)
-        self.y_history = collections.deque(maxlen=5)
+        self.x_history = collections.deque(maxlen=3)
+        self.y_history = collections.deque(maxlen=3)
     
     def set_image_size(self, width, height):
         self.img_width = width
@@ -48,6 +55,8 @@ class TrackingController:
     def clear_history(self):
         self.x_history.clear()
         self.y_history.clear()
+        self.prev_err_x = None
+        self.prev_err_y = None
     
     def calculate_move(self, target_x, target_y):
         cx = self.img_width // 2
@@ -55,12 +64,20 @@ class TrackingController:
         
         err_x = target_x - cx
         err_y = target_y - cy
+
+        d_err_x = 0 if self.prev_err_x is None else err_x - self.prev_err_x
+        d_err_y = 0 if self.prev_err_y is None else err_y - self.prev_err_y
+        self.prev_err_x = err_x
+        self.prev_err_y = err_y
         
         if abs(err_x) < self.dead_zone and abs(err_y) < self.dead_zone:
             return (0, 0)
         
-        delta_pan = int(self.kp_pan * err_x)
-        delta_tilt = int(self.kp_tilt * err_y)
+        delta_pan = int(self.kp_pan * err_x + self.kd_pan * d_err_x)
+        delta_tilt = int(self.kp_tilt * err_y + self.kd_tilt * d_err_y)
+
+        delta_pan = max(-self.max_step_pan, min(self.max_step_pan, delta_pan))
+        delta_tilt = max(-self.max_step_tilt, min(self.max_step_tilt, delta_tilt))
         
         return (delta_pan, delta_tilt)
     
@@ -77,9 +94,11 @@ class TrackingController:
         
         if new_pan != self.current_pan or new_tilt != self.current_tilt:
             print("Move gimbal: Pan", self.current_pan, "->", new_pan, "| Tilt", self.current_tilt, "->", new_tilt)
+            t_pan = max(60, min(250, abs(new_pan - self.current_pan) * 3))
+            t_tilt = max(60, min(250, abs(new_tilt - self.current_tilt) * 3))
             try:
-                self.gimbal.pan_to(new_pan, time_ms=350)
-                self.gimbal.tilt_to(new_tilt, time_ms=350)
+                self.gimbal.pan_to(new_pan, time_ms=t_pan)
+                self.gimbal.tilt_to(new_tilt, time_ms=t_tilt)
             except Exception as e:
                 print("Gimbal move error:", str(e))
             self.current_pan = new_pan

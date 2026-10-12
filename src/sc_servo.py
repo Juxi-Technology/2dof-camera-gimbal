@@ -95,8 +95,8 @@ class SCServo:
                 servo_id = response_bytes[i+2]
                 length = response_bytes[i+3]
                 
-                if len(response_bytes) >= i + 4 + length + 1:
-                    data_end = i + 4 + length
+                if len(response_bytes) >= i + 4 + length:
+                    data_end = i + 4 + length - 1
                     data = response_bytes[i+4 : data_end]
                     checksum = response_bytes[data_end]
                     

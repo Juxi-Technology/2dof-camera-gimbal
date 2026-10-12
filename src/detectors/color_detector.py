@@ -94,8 +94,9 @@ class ColorDetector(BaseDetector):
 
     def _denoise_mask(self, mask):
         kernel = np.ones((5, 5), np.uint8)
-        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel, iterations=2)
-        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel, iterations=2)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel, iterations=1)
+        big_kernel = np.ones((11, 11), np.uint8)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, big_kernel, iterations=2)
         return mask
 
     def _draw_results(self, frame, x, y, w, h, cx, cy, result):

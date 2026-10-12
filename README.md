@@ -149,16 +149,29 @@ In `src/trackers/tracking_controller.py` you can adjust:
 
 | Parameter | Default Value | Description |
 |------------|----------------|----------------|
-| `kp_pan` | 0.08 | Pan tracking proportional gain |
+| `kp_pan` | 0.10 | Pan tracking proportional gain |
 | `kp_tilt` | 0.12 | Tilt tracking proportional gain |
-| `dead_zone` | 30 | Dead zone (pixels), no movement within this range |
-| `min_move_interval` | 0.15 | Minimum move interval (seconds) |
+| `kd_pan` / `kd_tilt` | 0.12 / 0.15 | Derivative damping gains |
+| `dead_zone` | 20 | Dead zone (pixels), no movement within this range |
+| `min_move_interval` | 0.06 | Minimum move interval (seconds) |
+
+Per-move travel time adapts to the step size (60–250 ms).
 
 ### Target Locking Mechanism
 
 After locking, the system selects targets based on:
 - Closest to lock point (70% weight)
 - Size most similar to locked size (30% weight)
+
+The lock point follows the matched target every frame. Fragments whose boxes
+are within 40 px of each other are merged into a single candidate first, so a
+blob that flickers between one merged region and several split regions no
+longer moves the lock point. Candidates farther than a time-expanding gate
+(90 px, growing 300 px/s up to 400 px) from the last accepted position, or more
+than 2.5x larger / 5x smaller than the locked size, are ignored, and tracking
+stops if the target is lost for 2 s. Edge-clipped candidates are pulled as if
+centered on the frame border, which keeps their measurement stable while they
+are partially outside the frame.
 
 ---
 
