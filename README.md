@@ -108,7 +108,7 @@ Open [https://juxi-technology.github.io/2dof-camera-gimbal/](https://juxi-techno
 3. Click **Connect**.
 4. Use the **Manual** tab for sliders and Center, or the **Camera tracking** tab to pick a color, start the camera and lock a target.
 
-Web Serial only exists in Chromium browsers (desktop Chrome or Edge). Firefox and Safari show a read-only page: camera preview works, servo control does not. Calibration values are stored in this browser's localStorage from the Calibration tab.
+Web Serial only exists in Chromium browsers (desktop Chrome or Edge). Firefox and Safari show a read-only page: camera preview works, servo control does not. Calibration values are stored in this browser's localStorage from the Calibration tab. The tab lists the 7 steps: connect, release torque, record the center, record pan left/right and tilt up/down limits, then Save and center.
 
 The static site lives in `web/` and is published by `.github/workflows/pages.yml`.
 

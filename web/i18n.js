@@ -69,8 +69,21 @@
       "color.blue": "蓝",
       "color.yellow": "黄",
       "cal.title": "中位与限位校准",
-      "cal.hint":
-        "装歪了就在这校准。先释放扭矩，用手把云台摆到对应位置，再点「记录」，最后保存。校准值存在本机浏览器里。",
+      "cal.hint": "按下面 7 步完成中位和限位校准。",
+      "cal.step1":
+        "先在页面顶部的串口栏点「连接」。连接成功后舵机会使能扭矩，云台固定在当前位置。",
+      "cal.step2":
+        "点下面的「释放扭矩」按钮。此时可以用手扳动云台，注意扶住相机，避免它突然垂下。",
+      "cal.step3":
+        "把云台摆到您认为的正中位置，点「中位（Pan + Tilt）」那一行的「记录」。",
+      "cal.step4":
+        "把 Pan 轴（左右转动）扳到最左边，点「Pan 最左」的「记录」；再扳到最右边，点「Pan 最右」的「记录」。",
+      "cal.step5":
+        "把 Tilt 轴（上下俯仰）扳到最高（抬头到底），点「Tilt 最上」的「记录」；再扳到最低位置，点「Tilt 最下」的「记录」。这台云台的 Tilt 最低就是中位，扳不动时保持原位点记录即可。",
+      "cal.step6":
+        "五行都显示数值后，点「保存校准并回中」。程序会检查 Pan 左 < 右、Tilt 上 < 下，且中位在两者之间；不满足会报错，重做对应的步骤即可。",
+      "cal.step7":
+        "保存成功后舵机会使能扭矩并自动转到刚标定的中位。校准值保存在本机浏览器里，下次打开页面自动生效；重新拆装云台后需要重新校准一次。点「恢复默认」会回到 Pan 220/511/802、Tilt 220/511/511。",
       "cal.stepCenter": "中位（Pan + Tilt）",
       "cal.stepPanMin": "Pan 最左",
       "cal.stepPanMax": "Pan 最右",
@@ -158,8 +171,21 @@
       "color.blue": "Blue",
       "color.yellow": "Yellow",
       "cal.title": "Center and limit calibration",
-      "cal.hint":
-        "If the servos were mounted off-center, calibrate here. Release torque, move the gimbal by hand to each position, click Record, then Save. The result is stored in this browser.",
+      "cal.hint": "Follow the 7 steps below to calibrate center and limits.",
+      "cal.step1":
+        "Click Connect in the port bar at the top. On success the servos enable torque and hold their current position.",
+      "cal.step2":
+        "Click Release torque below. You can now move the gimbal by hand. Hold the camera so it does not drop.",
+      "cal.step3":
+        "Move the gimbal to the position you consider centered, then click Record on the Center (pan + tilt) row.",
+      "cal.step4":
+        "Move the pan axis (left/right) fully left and click Record on Pan left limit. Then fully right and click Record on Pan right limit.",
+      "cal.step5":
+        "Move the tilt axis (up/down) fully up and click Record on Tilt up limit. Then to the lowest position and click Record on Tilt down limit. On this gimbal the lowest tilt position is the center, so keep it there if it does not move further.",
+      "cal.step6":
+        "After all five rows show values, click Save and center. The page checks left < right and up < down, with the center in between. If not, it shows an error and you redo that step.",
+      "cal.step7":
+        "On success the servos enable torque and move to the calibrated center. The values are stored in this browser and apply automatically next time. Recalibrate after reassembling the gimbal. Reset to defaults restores Pan 220/511/802 and Tilt 220/511/511.",
       "cal.stepCenter": "Center (pan + tilt)",
       "cal.stepPanMin": "Pan left limit",
       "cal.stepPanMax": "Pan right limit",

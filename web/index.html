@@ -104,9 +104,16 @@
 
 <section id="panel-calib" class="panel hidden">
   <h2 data-i18n="cal.title">中位与限位校准</h2>
-  <p class="muted" data-i18n="cal.hint">
-    装歪了就在这校准。先释放扭矩，用手把云台摆到对应位置，再点「记录」，最后保存。校准值存在本机浏览器里。
-  </p>
+  <p class="muted" data-i18n="cal.hint">按下面 7 步完成中位和限位校准。</p>
+  <ol class="cal-steps">
+    <li data-i18n="cal.step1">先在页面顶部的串口栏点「连接」。连接成功后舵机会使能扭矩，云台固定在当前位置。</li>
+    <li data-i18n="cal.step2">点下面的「释放扭矩」按钮。此时可以用手扳动云台，注意扶住相机，避免它突然垂下。</li>
+    <li data-i18n="cal.step3">把云台摆到您认为的正中位置，点「中位（Pan + Tilt）」那一行的「记录」。</li>
+    <li data-i18n="cal.step4">把 Pan 轴（左右转动）扳到最左边，点「Pan 最左」的「记录」；再扳到最右边，点「Pan 最右」的「记录」。</li>
+    <li data-i18n="cal.step5">把 Tilt 轴（上下俯仰）扳到最高（抬头到底），点「Tilt 最上」的「记录」；再扳到最低位置，点「Tilt 最下」的「记录」。这台云台的 Tilt 最低就是中位，扳不动时保持原位点记录即可。</li>
+    <li data-i18n="cal.step6">五行都显示数值后，点「保存校准并回中」。程序会检查 Pan 左 &lt; 右、Tilt 上 &lt; 下，且中位在两者之间；不满足会报错，重做对应的步骤即可。</li>
+    <li data-i18n="cal.step7">保存成功后舵机会使能扭矩并自动转到刚标定的中位。校准值保存在本机浏览器里，下次打开页面自动生效；重新拆装云台后需要重新校准一次。点「恢复默认」会回到 Pan 220/511/802、Tilt 220/511/511。</li>
+  </ol>
   <div class="cal-list">
     <div class="cal-row">
       <span data-i18n="cal.stepCenter">中位（Pan + Tilt）</span>
