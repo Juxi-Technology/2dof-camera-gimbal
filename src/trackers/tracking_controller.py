@@ -7,9 +7,9 @@ class TrackingController:
     def __init__(self, gimbal):
         self.gimbal = gimbal
         
-        self.current_pan = 511
-        self.current_tilt = 511
-        
+        self.current_pan = gimbal.pan_mid
+        self.current_tilt = gimbal.tilt_mid
+
         self.kp_pan = 0.10
         self.kp_tilt = 0.12
         self.kd_pan = 0.12
@@ -21,10 +21,10 @@ class TrackingController:
         self.img_width = 640
         self.img_height = 480
         
-        self.pan_min = 220
-        self.pan_max = 802
-        self.tilt_min = 220
-        self.tilt_max = 511
+        self.pan_min = gimbal.pan_min
+        self.pan_max = gimbal.pan_max
+        self.tilt_min = gimbal.tilt_min
+        self.tilt_max = gimbal.tilt_max
         
         self.last_move_time = 0
         self.min_move_interval = 0.06
@@ -128,12 +128,12 @@ class TrackingController:
         self.clear_history()
         print("Returning gimbal to center...")
         try:
-            self.gimbal.pan_to(511, time_ms=600)
-            self.gimbal.tilt_to(511, time_ms=600)
+            self.gimbal.pan_to(self.gimbal.pan_mid, time_ms=600)
+            self.gimbal.tilt_to(self.gimbal.tilt_mid, time_ms=600)
         except Exception as e:
             print("Return to center error:", str(e))
-        self.current_pan = 511
-        self.current_tilt = 511
+        self.current_pan = self.gimbal.pan_mid
+        self.current_tilt = self.gimbal.tilt_mid
         time.sleep(0.4)
     
     def set_current_positions(self, pan, tilt):

@@ -126,6 +126,7 @@ venv.bak/
 
 # Project specific
 # (No model files needed for current implementation)
+calibration.json
 
 # AI tools (trae.ai)
 .trae/

@@ -96,8 +96,8 @@ class AutoTrackingDemo:
                 self.gimbal.enable_all()
                 self.gimbal.set_motion_params(time_ms=500)
                 time.sleep(0.2)
-                pan = self.gimbal.get_pan_pos() or 511
-                tilt = self.gimbal.get_tilt_pos() or 511
+                pan = self.gimbal.get_pan_pos() or self.gimbal.pan_mid
+                tilt = self.gimbal.get_tilt_pos() or self.gimbal.tilt_mid
                 self.tracking_controller = TrackingController(self.gimbal)
                 self.tracking_controller.set_image_size(self.width, self.height)
                 self.tracking_controller.set_current_positions(pan, tilt)

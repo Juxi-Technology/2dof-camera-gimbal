@@ -1,4 +1,6 @@
 
+import json
+import os
 import serial
 import time
 
@@ -193,8 +195,10 @@ class SCServo:
 
 class Gimbal:
     """二自由度云台控制"""
-    
-    def __init__(self, servo):
+
+    CALIBRATION_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'calibration.json')
+
+    def __init__(self, servo, calibration_path=None):
         self.servo = servo
         
         # 左右舵机 (ID1): 220~802, 中511
@@ -208,11 +212,37 @@ class Gimbal:
         self.tilt_min = 220
         self.tilt_max = 511
         self.tilt_mid = 511
+
+        self.load_calibration(calibration_path)
         
         # 默认运动参数
         self.default_time = None  # 默认不设置时间
         self.default_speed = None  # 默认不设置速度
     
+    def load_calibration(self, path=None):
+        """从 JSON 校准文件加载中位与限位，无文件或无效时保持默认值"""
+        if path is None:
+            path = self.CALIBRATION_FILE
+        if not os.path.exists(path):
+            print(f"Gimbal: no calibration file, using defaults ({path})")
+            return False
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            pan, tilt = data['pan'], data['tilt']
+            pan_min, pan_mid, pan_max = int(pan['min']), int(pan['mid']), int(pan['max'])
+            tilt_min, tilt_mid, tilt_max = int(tilt['min']), int(tilt['mid']), int(tilt['max'])
+            if not (pan_min < pan_max and pan_min <= pan_mid <= pan_max
+                    and tilt_min < tilt_max and tilt_min <= tilt_mid <= tilt_max):
+                raise ValueError('invalid range, need min < max with mid inside')
+        except Exception as e:
+            print(f"Gimbal: calibration load failed ({e}), using defaults")
+            return False
+        self.pan_min, self.pan_mid, self.pan_max = pan_min, pan_mid, pan_max
+        self.tilt_min, self.tilt_mid, self.tilt_max = tilt_min, tilt_mid, tilt_max
+        print(f"Gimbal: calibration loaded (pan {pan_min}/{pan_mid}/{pan_max}, tilt {tilt_min}/{tilt_mid}/{tilt_max})")
+        return True
+
     def set_motion_params(self, time_ms=None, speed=None):
         """设置默认的运动参数"""
         self.default_time = time_ms
