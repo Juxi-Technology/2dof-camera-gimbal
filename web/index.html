@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-DOF Camera Gimbal 网页控制</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1 data-i18n="app.title">2-DOF 摄像头云台 网页控制</h1>
+  <div class="status">
+    <span id="conn" class="badge bad" data-i18n="conn.disconnected">未连接</span>
+    <span id="port-info" class="muted"></span>
+    <div id="lang-switch" class="lang-switch"></div>
+  </div>
+</header>
+
+<div id="serial-warning" class="notice hidden" data-i18n="warn.noSerial">
+  当前浏览器不支持 Web Serial，舵机控制不可用。请使用桌面版 Chrome 或 Edge 打开本页；摄像头预览仍可使用。
+</div>
+
+<div class="port-bar">
+  <span class="muted" data-i18n="port.label">串口</span>
+  <select id="port-select"></select>
+  <button id="btn-port-add" class="ghost" data-i18n="port.add">添加串口…</button>
+  <button id="btn-port-refresh" class="ghost" data-i18n="port.refresh">刷新</button>
+  <button id="btn-connect" class="primary" data-i18n="port.connect">连接</button>
+  <button id="btn-disconnect" class="warn" disabled data-i18n="port.disconnect">断开</button>
+  <span id="port-state" class="muted"></span>
+</div>
+
+<nav class="tabs">
+  <button id="tab-manual" class="tab active" data-panel="panel-manual" data-i18n="tab.manual">手动控制</button>
+  <button id="tab-camera" class="tab" data-panel="panel-camera" data-i18n="tab.camera">摄像头追踪</button>
+  <button id="tab-calib" class="tab" data-panel="panel-calib" data-i18n="tab.calib">校准</button>
+</nav>
+
+<section id="panel-manual" class="panel">
+  <h2 data-i18n="manual.title">云台位置</h2>
+  <div class="slider-row">
+    <label for="pan-slider"><span data-i18n="manual.pan">左右（Pan）</span><b id="pan-val">—</b></label>
+    <input type="range" id="pan-slider" min="220" max="802" step="1" value="511" disabled>
+  </div>
+  <div class="slider-row">
+    <label for="tilt-slider"><span data-i18n="manual.tilt">上下（Tilt）</span><b id="tilt-val">—</b></label>
+    <input type="range" id="tilt-slider" min="220" max="511" step="1" value="511" disabled>
+  </div>
+  <div class="actions">
+    <button id="btn-center" class="primary" disabled data-i18n="manual.center">回中</button>
+    <button id="btn-torque-off" class="warn" disabled data-i18n="manual.torqueOff">释放扭矩</button>
+    <button id="btn-torque-on" class="primary" disabled data-i18n="manual.torqueOn">使能力矩</button>
+  </div>
+  <div class="readout">
+    <span class="muted" data-i18n="manual.actual">实际位置</span>
+    <span id="actual-pos">—</span>
+    <span id="power-info" class="muted"></span>
+  </div>
+</section>
+
+<section id="panel-camera" class="panel hidden">
+  <div class="cam-toolbar">
+    <span class="muted" data-i18n="cam.label">摄像头</span>
+    <select id="cam-device"></select>
+    <button id="btn-cam-refresh" class="ghost" data-i18n="cam.refresh">刷新</button>
+    <button id="btn-cam-start" class="primary" data-i18n="cam.start">启动</button>
+    <button id="btn-cam-stop" class="warn" disabled data-i18n="cam.stop">停止</button>
+  </div>
+  <div class="cam-toolbar">
+    <span class="muted" data-i18n="cam.colorLabel">颜色</span>
+    <div id="colors" class="colors">
+      <button class="color-btn active" data-color="red"><i></i><span data-i18n="color.red">红</span></button>
+      <button class="color-btn" data-color="green"><i></i><span data-i18n="color.green">绿</span></button>
+      <button class="color-btn" data-color="blue"><i></i><span data-i18n="color.blue">蓝</span></button>
+      <button class="color-btn" data-color="yellow"><i></i><span data-i18n="color.yellow">黄</span></button>
+    </div>
+    <button id="btn-lock" class="primary" data-i18n="cam.lock">锁定目标</button>
+    <button id="btn-stop-track" class="warn" disabled data-i18n="cam.stopTrack">停止追踪</button>
+  </div>
+  <p id="cam-msg" class="muted cam-msg"></p>
+  <div class="cam-stage">
+    <div class="video-wrap idle" id="video-wrap">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="overlay" width="640" height="480"></canvas>
+      <div class="cam-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <p data-i18n="cam.placeholder1">摄像头未启动</p>
+        <p class="muted" data-i18n="cam.placeholder2">点上面的「启动」，浏览器会询问摄像头权限，选「允许」</p>
+      </div>
+    </div>
+    <div class="cam-status">
+      <div class="row"><span data-i18n="cam.row.state">状态</span><b id="cam-state">—</b></div>
+      <div class="row"><span data-i18n="cam.row.res">分辨率</span><b id="cam-res">—</b></div>
+      <div class="row"><span data-i18n="cam.row.detect">识别</span><b id="cam-detect">—</b></div>
+      <div class="row"><span data-i18n="cam.row.track">追踪</span><b id="track-state">—</b></div>
+      <div class="row"><span data-i18n="cam.row.fps">帧率</span><b id="cam-fps">—</b></div>
+    </div>
+  </div>
+</section>
+
+<section id="panel-calib" class="panel hidden">
+  <h2 data-i18n="cal.title">中位与限位校准</h2>
+  <p class="muted" data-i18n="cal.hint">
+    装歪了就在这校准。先释放扭矩，用手把云台摆到对应位置，再点「记录」，最后保存。校准值存在本机浏览器里。
+  </p>
+  <div class="cal-list">
+    <div class="cal-row">
+      <span data-i18n="cal.stepCenter">中位（Pan + Tilt）</span>
+      <b id="cal-val-center">—</b>
+      <button class="ghost cal-rec" data-cal="center" disabled data-i18n="cal.record">记录</button>
+    </div>
+    <div class="cal-row">
+      <span data-i18n="cal.stepPanMin">Pan 最左</span>
+      <b id="cal-val-panMin">—</b>
+      <button class="ghost cal-rec" data-cal="panMin" disabled data-i18n="cal.record">记录</button>
+    </div>
+    <div class="cal-row">
+      <span data-i18n="cal.stepPanMax">Pan 最右</span>
+      <b id="cal-val-panMax">—</b>
+      <button class="ghost cal-rec" data-cal="panMax" disabled data-i18n="cal.record">记录</button>
+    </div>
+    <div class="cal-row">
+      <span data-i18n="cal.stepTiltMin">Tilt 最上</span>
+      <b id="cal-val-tiltMin">—</b>
+      <button class="ghost cal-rec" data-cal="tiltMin" disabled data-i18n="cal.record">记录</button>
+    </div>
+    <div class="cal-row">
+      <span data-i18n="cal.stepTiltMax">Tilt 最下</span>
+      <b id="cal-val-tiltMax">—</b>
+      <button class="ghost cal-rec" data-cal="tiltMax" disabled data-i18n="cal.record">记录</button>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="btn-cal-release" class="warn" disabled data-i18n="cal.release">释放扭矩</button>
+    <button id="btn-cal-save" class="primary" disabled data-i18n="cal.save">保存校准并回中</button>
+    <button id="btn-cal-reset" class="ghost" data-i18n="cal.reset">恢复默认</button>
+  </div>
+  <p class="muted" id="cal-current"></p>
+  <p class="muted" id="cal-msg"></p>
+</section>
+
+<footer>
+  <span class="muted" data-i18n="footer.text">
+    需要桌面版 Chrome 或 Edge。页面通过 Web Serial 直接连接 CH343 串口，数据不出本机。
+  </span>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="io.js"></script>
+<script src="tracking.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

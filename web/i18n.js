@@ -1,0 +1,233 @@
+(function () {
+  "use strict";
+
+  const DICTS = {
+    zh: {
+      "app.title": "2-DOF 摄像头云台 网页控制",
+      "conn.connected": "已连接",
+      "conn.disconnected": "未连接",
+      "warn.noSerial":
+        "当前浏览器不支持 Web Serial，舵机控制不可用。请使用桌面版 Chrome 或 Edge 打开本页；摄像头预览仍可使用。",
+      "port.label": "串口",
+      "port.add": "添加串口…",
+      "port.refresh": "刷新",
+      "port.connect": "连接",
+      "port.disconnect": "断开",
+      "port.none": "尚未添加串口",
+      "port.pick": "请先选择串口",
+      "port.opening": "正在连接…",
+      "port.connected": "已连接",
+      "port.connectFail": "连接失败：{msg}",
+      "port.noServo": "端口已打开，但舵机没有响应，请检查供电和接线",
+      "port.closed": "已断开",
+      "port.torqueOn": "扭矩已使能",
+      "port.torqueOff": "扭矩已释放，可用手掰动云台",
+      "tab.manual": "手动控制",
+      "tab.camera": "摄像头追踪",
+      "tab.calib": "校准",
+      "manual.title": "云台位置",
+      "manual.pan": "左右（Pan）",
+      "manual.tilt": "上下（Tilt）",
+      "manual.center": "回中",
+      "manual.torqueOff": "释放扭矩",
+      "manual.torqueOn": "使能力矩",
+      "manual.actual": "实际位置",
+      "manual.actualFmt": "Pan {pan} · Tilt {tilt}",
+      "manual.powerFmt": "{v} V · {t} °C",
+      "cam.label": "摄像头",
+      "cam.refresh": "刷新",
+      "cam.start": "启动",
+      "cam.stop": "停止",
+      "cam.defaultDevice": "默认摄像头",
+      "cam.deviceN": "摄像头 {n}",
+      "cam.colorLabel": "颜色",
+      "cam.lock": "锁定目标",
+      "cam.stopTrack": "停止追踪",
+      "cam.row.state": "状态",
+      "cam.row.res": "分辨率",
+      "cam.row.detect": "识别",
+      "cam.row.track": "追踪",
+      "cam.row.fps": "帧率",
+      "cam.stopped": "已停止",
+      "cam.running": "运行中",
+      "cam.placeholder1": "摄像头未启动",
+      "cam.placeholder2": "点上面的「启动」，浏览器会询问摄像头权限，选「允许」",
+      "cam.detectFmt": "{n} 个目标",
+      "cam.detectNone": "无目标",
+      "cam.trackingOn": "追踪中",
+      "cam.trackingOff": "未追踪",
+      "cam.lost": "目标丢失超过 2 秒，已停止追踪",
+      "cam.lockedFmt": "已锁定目标 ({x}, {y})",
+      "cam.noTarget": "画面里没有检测到所选颜色的目标",
+      "cam.colorChanged": "已切换颜色，追踪已停止",
+      "cam.needGimbal": "请先连接云台",
+      "cam.needCamera": "请先启动摄像头",
+      "cam.errFmt": "摄像头打开失败：{msg}",
+      "cam.noApi": "当前浏览器不支持摄像头",
+      "color.red": "红",
+      "color.green": "绿",
+      "color.blue": "蓝",
+      "color.yellow": "黄",
+      "cal.title": "中位与限位校准",
+      "cal.hint":
+        "装歪了就在这校准。先释放扭矩，用手把云台摆到对应位置，再点「记录」，最后保存。校准值存在本机浏览器里。",
+      "cal.stepCenter": "中位（Pan + Tilt）",
+      "cal.stepPanMin": "Pan 最左",
+      "cal.stepPanMax": "Pan 最右",
+      "cal.stepTiltMin": "Tilt 最上",
+      "cal.stepTiltMax": "Tilt 最下",
+      "cal.record": "记录",
+      "cal.release": "释放扭矩",
+      "cal.save": "保存校准并回中",
+      "cal.reset": "恢复默认",
+      "cal.currentFmt": "当前校准：Pan {pMin}/{pMid}/{pMax} · Tilt {tMin}/{tMid}/{tMax}",
+      "cal.centerFmt": "Pan {pan} · Tilt {tilt}",
+      "cal.msgNeedGimbal": "请先连接云台",
+      "cal.msgReadFail": "读取位置失败",
+      "cal.msgRecorded": "已记录",
+      "cal.msgInvalid": "数值不对：最小值要小于最大值，且中位在两者之间",
+      "cal.msgSaved": "校准已保存",
+      "cal.msgReset": "已恢复默认校准",
+      "footer.text":
+        "需要桌面版 Chrome 或 Edge。页面通过 Web Serial 直接连接 CH343 串口，数据不出本机。",
+    },
+    en: {
+      "app.title": "2-DOF Camera Gimbal Web Control",
+      "conn.connected": "Connected",
+      "conn.disconnected": "Disconnected",
+      "warn.noSerial":
+        "Web Serial is not available in this browser. Use desktop Chrome or Edge to control the servos. The camera preview still works.",
+      "port.label": "Port",
+      "port.add": "Add port…",
+      "port.refresh": "Refresh",
+      "port.connect": "Connect",
+      "port.disconnect": "Disconnect",
+      "port.none": "No port added",
+      "port.pick": "Select a port first",
+      "port.opening": "Connecting…",
+      "port.connected": "Connected",
+      "port.connectFail": "Connection failed: {msg}",
+      "port.noServo": "Port opened, but the servos did not respond. Check power and wiring.",
+      "port.closed": "Disconnected",
+      "port.torqueOn": "Torque enabled",
+      "port.torqueOff": "Torque released, you can move the gimbal by hand",
+      "tab.manual": "Manual",
+      "tab.camera": "Camera tracking",
+      "tab.calib": "Calibration",
+      "manual.title": "Gimbal position",
+      "manual.pan": "Pan (left/right)",
+      "manual.tilt": "Tilt (up/down)",
+      "manual.center": "Center",
+      "manual.torqueOff": "Release torque",
+      "manual.torqueOn": "Enable torque",
+      "manual.actual": "Actual position",
+      "manual.actualFmt": "Pan {pan} · Tilt {tilt}",
+      "manual.powerFmt": "{v} V · {t} °C",
+      "cam.label": "Camera",
+      "cam.refresh": "Refresh",
+      "cam.start": "Start",
+      "cam.stop": "Stop",
+      "cam.defaultDevice": "Default camera",
+      "cam.deviceN": "Camera {n}",
+      "cam.colorLabel": "Color",
+      "cam.lock": "Lock target",
+      "cam.stopTrack": "Stop tracking",
+      "cam.row.state": "State",
+      "cam.row.res": "Resolution",
+      "cam.row.detect": "Detected",
+      "cam.row.track": "Tracking",
+      "cam.row.fps": "FPS",
+      "cam.stopped": "Stopped",
+      "cam.running": "Running",
+      "cam.placeholder1": "Camera is off",
+      "cam.placeholder2": "Click Start above and allow camera access.",
+      "cam.detectFmt": "{n} targets",
+      "cam.detectNone": "No target",
+      "cam.trackingOn": "Tracking",
+      "cam.trackingOff": "Off",
+      "cam.lost": "Target lost for more than 2 s, tracking stopped",
+      "cam.lockedFmt": "Target locked at ({x}, {y})",
+      "cam.noTarget": "No target of the selected color in view",
+      "cam.colorChanged": "Color changed, tracking stopped",
+      "cam.needGimbal": "Connect the gimbal first",
+      "cam.needCamera": "Start the camera first",
+      "cam.errFmt": "Cannot open camera: {msg}",
+      "cam.noApi": "This browser has no camera API",
+      "color.red": "Red",
+      "color.green": "Green",
+      "color.blue": "Blue",
+      "color.yellow": "Yellow",
+      "cal.title": "Center and limit calibration",
+      "cal.hint":
+        "If the servos were mounted off-center, calibrate here. Release torque, move the gimbal by hand to each position, click Record, then Save. The result is stored in this browser.",
+      "cal.stepCenter": "Center (pan + tilt)",
+      "cal.stepPanMin": "Pan left limit",
+      "cal.stepPanMax": "Pan right limit",
+      "cal.stepTiltMin": "Tilt up limit",
+      "cal.stepTiltMax": "Tilt down limit",
+      "cal.record": "Record",
+      "cal.release": "Release torque",
+      "cal.save": "Save and center",
+      "cal.reset": "Reset to defaults",
+      "cal.currentFmt": "Current: Pan {pMin}/{pMid}/{pMax} · Tilt {tMin}/{tMid}/{tMax}",
+      "cal.centerFmt": "Pan {pan} · Tilt {tilt}",
+      "cal.msgNeedGimbal": "Connect the gimbal first",
+      "cal.msgReadFail": "Failed to read position",
+      "cal.msgRecorded": "Recorded",
+      "cal.msgInvalid": "Invalid values: min must be less than max, with the center in between",
+      "cal.msgSaved": "Calibration saved",
+      "cal.msgReset": "Reset to defaults",
+      "footer.text":
+        "Desktop Chrome or Edge required. The page talks to the CH343 serial port directly over Web Serial. No data leaves this computer.",
+    },
+  };
+
+  const LANGS = [
+    { code: "zh", label: "中文" },
+    { code: "en", label: "EN" },
+  ];
+
+  let lang;
+  try {
+    lang = localStorage.getItem("gimbal.lang");
+  } catch (e) {
+    lang = null;
+  }
+  if (!DICTS[lang]) {
+    lang = (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+  }
+
+  function t(key, vars) {
+    const dict = DICTS[lang] || DICTS.en;
+    let s = dict[key];
+    if (s === undefined) s = DICTS.en[key];
+    if (s === undefined) return key;
+    if (!vars) return s;
+    return s.replace(/\{(\w+)\}/g, (_, name) =>
+      vars[name] !== undefined ? vars[name] : "{" + name + "}"
+    );
+  }
+
+  function apply(root) {
+    const r = root || document;
+    r.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    r.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      el.title = t(el.getAttribute("data-i18n-title"));
+    });
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  }
+
+  function setLang(next) {
+    if (!DICTS[next]) return;
+    lang = next;
+    try {
+      localStorage.setItem("gimbal.lang", next);
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  window.GIMBAL_I18N = { t, apply, setLang, getLang: () => lang, LANGS };
+})();

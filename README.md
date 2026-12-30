@@ -13,6 +13,7 @@ A 2-degree-of-freedom camera gimbal control project with automatic tracking for 
 - 📱 QR code auto tracking
 - 🔒 Target locking mechanism
 - 🚀 Quick startup (using DSHOW backend)
+- 🌐 Browser control over GitHub Pages, no installation (Web Serial)
 
 ---
 
@@ -55,6 +56,8 @@ A 2-degree-of-freedom camera gimbal control project with automatic tracking for 
 │   ├── trackers/  # Tracking controllers
 │   │   └── tracking_controller.py
 │   └── sc_servo.py  # Servo communication library
+├── web/            # Static browser control page (GitHub Pages, Web Serial)
+├── .github/        # GitHub Actions (Pages deployment)
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -93,6 +96,21 @@ python examples/auto_tracking_demo.py --camera 0 --port COM3 --color red
 - `--camera` or `-c`: Camera index (default 0)
 - `--port` or `-p`: Serial port device (default COM3)
 - `--color` or `-C`: Default color (default red)
+
+---
+
+## 🌐 Web Control (no installation)
+
+Open [https://juxi-technology.github.io/2dof-camera-gimbal/](https://juxi-technology.github.io/2dof-camera-gimbal/) in desktop Chrome or Edge. The page talks to the CH343 serial board directly through Web Serial, and the camera, color detection and tracking all run in the browser. Nothing is installed and no data leaves the computer.
+
+1. Plug in the gimbal (CH343) and the camera, then open the link.
+2. Click **Add port…** and pick the CH343 serial port.
+3. Click **Connect**.
+4. Use the **Manual** tab for sliders and Center, or the **Camera tracking** tab to pick a color, start the camera and lock a target.
+
+Web Serial only exists in Chromium browsers (desktop Chrome or Edge). Firefox and Safari show a read-only page: camera preview works, servo control does not. Calibration values are stored in this browser's localStorage from the Calibration tab.
+
+The static site lives in `web/` and is published by `.github/workflows/pages.yml`.
 
 ---
 
@@ -156,6 +174,19 @@ In `src/trackers/tracking_controller.py` you can adjust:
 | `min_move_interval` | 0.06 | Minimum move interval (seconds) |
 
 Per-move travel time adapts to the step size (60–250 ms).
+
+### Center Calibration
+
+If the servos were mounted slightly off-center, run
+
+```bash
+python examples/calibrate.py --port COM3
+```
+
+and follow the prompts: move the gimbal by hand to your center position, then to
+each mechanical limit. It writes `calibration.json` (gitignored), which all
+programs load automatically. Without the file, the defaults 220-802/511 (pan)
+and 220-511/511 (tilt) are used.
 
 ### Target Locking Mechanism
 
