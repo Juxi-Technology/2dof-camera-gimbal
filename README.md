@@ -130,6 +130,8 @@ The static site lives in `web/` and is published by `.github/workflows/pages.yml
 
 The desktop app pins `opencv-python<5` because OpenCV 5 removed the Haar face detector used by the Python face mode.
 
+Chinese step-by-step guide: [docs/tutorials/cn/06-脚本使用教程.md](docs/tutorials/cn/06-脚本使用教程.md).
+
 ---
 
 ## 🎮 Usage Instructions

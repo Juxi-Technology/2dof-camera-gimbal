@@ -21,6 +21,8 @@ Each language folder contains 6 documents: Product Info, Quick Start, Hardware &
 
 每个语言目录包含 6 篇文档：产品信息、快速开始指南、硬件与环境准备、基础使用、高级功能与追踪、故障排除。
 
+The Chinese folder also includes [06 脚本使用教程](cn/06-脚本使用教程.md), a step-by-step Windows guide for the `setup_env.bat` / `run_app.bat` host app scripts.
+
 Source of truth: the Chinese version in `zh-hans/`, mirrored from the Juxi Feishu wiki. / 内容以 `zh-hans/` 中文版为准，与钜犀科技飞书知识库同步。
 
 Related / 相关资源:
