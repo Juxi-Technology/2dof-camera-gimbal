@@ -68,7 +68,13 @@
     <button id="btn-cam-stop" class="warn" disabled data-i18n="cam.stop">停止</button>
   </div>
   <div class="cam-toolbar">
-    <span class="muted" data-i18n="cam.colorLabel">颜色</span>
+    <span class="muted" data-i18n="cam.modeLabel">模式</span>
+    <div id="modes" class="modes">
+      <button class="mode-btn active" data-mode="color"><span data-i18n="mode.color">颜色</span></button>
+      <button class="mode-btn" data-mode="face"><span data-i18n="mode.face">人脸</span></button>
+      <button class="mode-btn" data-mode="qr"><span data-i18n="mode.qr">二维码</span></button>
+    </div>
+    <span id="color-label" class="muted" data-i18n="cam.colorLabel">颜色</span>
     <div id="colors" class="colors">
       <button class="color-btn active" data-color="red"><i></i><span data-i18n="color.red">红</span></button>
       <button class="color-btn" data-color="green"><i></i><span data-i18n="color.green">绿</span></button>
@@ -145,6 +151,9 @@
     <button id="btn-cal-release" class="warn" disabled data-i18n="cal.release">释放扭矩</button>
     <button id="btn-cal-save" class="primary" disabled data-i18n="cal.save">保存校准并回中</button>
     <button id="btn-cal-reset" class="ghost" data-i18n="cal.reset">恢复默认</button>
+    <button id="btn-cal-export" class="ghost" data-i18n="cal.export">导出校准</button>
+    <button id="btn-cal-import" class="ghost" data-i18n="cal.import">导入校准</button>
+    <input id="cal-file" type="file" accept=".json,application/json" class="hidden">
   </div>
   <p class="muted" id="cal-current"></p>
   <p class="muted" id="cal-msg"></p>
@@ -158,6 +167,7 @@
 
 <script src="i18n.js"></script>
 <script src="io.js"></script>
+<script src="vendor/jsQR.js"></script>
 <script src="tracking.js"></script>
 <script src="app.js"></script>
 </body>

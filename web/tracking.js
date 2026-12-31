@@ -157,6 +157,56 @@
     };
   }
 
+  /* MediaPipe FaceDetector boxes become candidates with the same shape
+   * the colour detector emits: {center, size, box}. */
+  function faceDetectionsToCandidates(detections, w, h) {
+    const out = [];
+    if (!detections) return out;
+    for (const det of detections) {
+      const bb = det.boundingBox;
+      if (!bb) continue;
+      let x = Math.round(bb.originX);
+      let y = Math.round(bb.originY);
+      let bw = Math.round(bb.width);
+      let bh = Math.round(bb.height);
+      if (bw < 1 || bh < 1) continue;
+      x = Math.max(0, Math.min(w - 1, x));
+      y = Math.max(0, Math.min(h - 1, y));
+      bw = Math.min(w - x, bw);
+      bh = Math.min(h - y, bh);
+      out.push({
+        center: [x + (bw >> 1), y + (bh >> 1)],
+        size: bw * bh,
+        box: [x, y, bw, bh],
+      });
+    }
+    out.sort((a, b) => b.size - a.size);
+    return out;
+  }
+
+  /* jsQR returns at most one QR code per frame. */
+  function detectQr(rgba, w, h, jsQRImpl) {
+    const code = jsQRImpl(rgba, w, h, { inversionAttempts: "dontInvert" });
+    if (!code) return { contours: [], data: null };
+    const loc = code.location;
+    const pts = [loc.topLeftCorner, loc.topRightCorner, loc.bottomRightCorner, loc.bottomLeftCorner];
+    let minX = w, minY = h, maxX = 0, maxY = 0;
+    for (const p of pts) {
+      if (p.x < minX) minX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y > maxY) maxY = p.y;
+    }
+    const x = Math.max(0, Math.round(minX));
+    const y = Math.max(0, Math.round(minY));
+    const bw = Math.max(1, Math.min(w - x, Math.round(maxX - minX)));
+    const bh = Math.max(1, Math.min(h - y, Math.round(maxY - minY)));
+    return {
+      data: code.data,
+      contours: [{ center: [x + (bw >> 1), y + (bh >> 1)], size: bw * bh, box: [x, y, bw, bh] }],
+    };
+  }
+
   /* Nearby fragments are merged so a target that flickers between one blob
    * and several split blobs keeps a steady center. */
   function mergeCandidates(candidates) {
@@ -422,6 +472,8 @@
     morph,
     findComponents,
     detectColor,
+    faceDetectionsToCandidates,
+    detectQr,
     mergeCandidates,
     TargetTracker,
     TrackingController,

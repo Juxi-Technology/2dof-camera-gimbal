@@ -23,7 +23,9 @@
     serial: null,
     connected: false,
     torque: false,
+    mode: "color",
     color: "red",
+    face: { detector: null, loading: null },
     calibration: loadCalibration(),
     controller: null,
     tracker: null,
@@ -418,8 +420,25 @@
     if (video.readyState >= 2) {
       const ctx = state.camera.ctx;
       ctx.drawImage(video, 0, 0, W, H);
-      const image = ctx.getImageData(0, 0, W, H);
-      const result = TR.detectColor(image.data, W, H, state.color);
+
+      let result;
+      if (state.mode === "face") {
+        if (state.face.detector) {
+          const det = state.face.detector.detectForVideo(state.camera.canvas, Math.round(now));
+          result = { contours: TR.faceDetectionsToCandidates(det.detections, W, H), data: null };
+        } else {
+          result = { contours: [], data: null };
+          ensureFaceDetector();
+        }
+      } else if (state.mode === "qr") {
+        const image = ctx.getImageData(0, 0, W, H);
+        result = window.jsQR
+          ? TR.detectQr(image.data, W, H, window.jsQR)
+          : { contours: [], data: null };
+      } else {
+        const image = ctx.getImageData(0, 0, W, H);
+        result = TR.detectColor(image.data, W, H, state.color);
+      }
       state.lastResult = result;
 
       let step = null;
@@ -459,12 +478,23 @@
     ctx.strokeStyle = "rgba(255,255,255,0.25)";
     ctx.strokeRect(W / 2 - 20, H / 2 - 20, 40, 40);
 
-    const css = COLOR_CSS[state.color] || "#fff";
+    const css = state.mode === "color" ? COLOR_CSS[state.color] || "#fff" : "#22c55e";
     result.contours.forEach((c, i) => {
       const [x, y, w, h] = c.box;
       ctx.strokeStyle = i === 0 ? css : "rgba(160,160,160,0.7)";
       ctx.lineWidth = i === 0 ? 2 : 1;
       ctx.strokeRect(x, y, w, h);
+      const labelY = y > 16 ? y - 5 : y + h + 14;
+      if (state.mode === "face") {
+        ctx.fillStyle = css;
+        ctx.font = "13px monospace";
+        ctx.fillText("Face", x, labelY);
+      } else if (state.mode === "qr" && result.data && i === 0) {
+        ctx.fillStyle = css;
+        ctx.font = "13px monospace";
+        const label = result.data.length > 42 ? result.data.slice(0, 42) + "…" : result.data;
+        ctx.fillText(label, x, labelY);
+      }
       if (i === 0) {
         ctx.fillStyle = "#ff4d4f";
         ctx.beginPath();
@@ -488,6 +518,56 @@
 
   /* ---------------- tracking ---------------- */
 
+  async function ensureFaceDetector() {
+    if (state.face.detector) return state.face.detector;
+    if (state.face.loading) return state.face.loading;
+    state.face.loading = (async () => {
+      setCamMsg(t("cam.faceLoading"));
+      const mod = await import("./vendor/mediapipe/vision_bundle.mjs");
+      const vision = await mod.FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
+      const options = {
+        baseOptions: {
+          modelAssetPath: "./models/blaze_face_short_range.tflite",
+          delegate: "GPU",
+        },
+        runningMode: "VIDEO",
+        minDetectionConfidence: 0.5,
+      };
+      let detector;
+      try {
+        detector = await mod.FaceDetector.createFromOptions(vision, options);
+      } catch (e) {
+        options.baseOptions.delegate = "CPU";
+        detector = await mod.FaceDetector.createFromOptions(vision, options);
+      }
+      state.face.detector = detector;
+      if (state.mode === "face") setCamMsg(t("cam.faceReady"));
+      return detector;
+    })();
+    try {
+      return await state.face.loading;
+    } catch (e) {
+      state.face.loading = null;
+      setCamMsg(t("cam.faceLoadFail", { msg: e.message || e }));
+      return null;
+    }
+  }
+
+  function selectMode(mode) {
+    if (!["color", "face", "qr"].includes(mode) || mode === state.mode) return;
+    if (state.tracker.active) stopTracking();
+    state.mode = mode;
+    document.querySelectorAll(".mode-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === mode);
+    });
+    const isColor = mode === "color";
+    $("colors").classList.toggle("hidden", !isColor);
+    $("color-label").classList.toggle("hidden", !isColor);
+    state.lastResult = null;
+    setCamMsg("");
+    if (mode === "face") ensureFaceDetector();
+  }
+
   function selectColor(color) {
     if (!TR.COLOR_RANGES[color] || color === state.color) return;
     state.color = color;
@@ -507,6 +587,11 @@
     }
     if (!state.camera.running) {
       setCamMsg(t("cam.needCamera"));
+      return;
+    }
+    if (state.mode === "face" && !state.face.detector) {
+      setCamMsg(t("cam.noFaceModel"));
+      ensureFaceDetector();
       return;
     }
     const contours = state.lastResult ? state.lastResult.contours : [];
@@ -646,6 +731,61 @@
     setCalMsg(t("cal.msgReset"));
   }
 
+  function exportCalibration() {
+    const c = state.calibration;
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const stamp =
+      d.getFullYear() +
+      "-" +
+      pad(d.getMonth() + 1) +
+      "-" +
+      pad(d.getDate()) +
+      "T" +
+      pad(d.getHours()) +
+      ":" +
+      pad(d.getMinutes()) +
+      ":" +
+      pad(d.getSeconds());
+    const data = {
+      version: 1,
+      calibrated_at: stamp,
+      pan: { id: PAN_ID, min: c.pan.min, mid: c.pan.mid, max: c.pan.max },
+      tilt: { id: TILT_ID, min: c.tilt.min, mid: c.tilt.mid, max: c.tilt.max },
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "calibration.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setCalMsg(t("cal.msgExported"));
+  }
+
+  async function importCalibrationFile(event) {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const cal = {
+        pan: { min: Number(data.pan.min), mid: Number(data.pan.mid), max: Number(data.pan.max) },
+        tilt: { min: Number(data.tilt.min), mid: Number(data.tilt.mid), max: Number(data.tilt.max) },
+      };
+      if (!isValidCalibration(cal)) throw new Error("invalid calibration");
+      state.calibration = cal;
+      saveCalibrationToStorage(cal);
+      state.controller.applyCalibration(cal);
+      refreshCalibrationUI();
+      setCalMsg(t("cal.msgImported"));
+    } catch (e) {
+      setCalMsg(t("cal.msgImportFail"));
+    }
+  }
+
   function setCalMsg(msg) {
     $("cal-msg").textContent = msg;
   }
@@ -754,6 +894,9 @@
       }
     });
 
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => selectMode(btn.dataset.mode));
+    });
     document.querySelectorAll(".color-btn").forEach((btn) => {
       btn.addEventListener("click", () => selectColor(btn.dataset.color));
     });
@@ -769,6 +912,9 @@
     $("btn-cal-release").addEventListener("click", () => setTorque(false));
     $("btn-cal-save").addEventListener("click", saveCalibration);
     $("btn-cal-reset").addEventListener("click", resetCalibration);
+    $("btn-cal-export").addEventListener("click", exportCalibration);
+    $("btn-cal-import").addEventListener("click", () => $("cal-file").click());
+    $("cal-file").addEventListener("change", importCalibrationFile);
   }
 
   /* ---------------- boot ---------------- */

@@ -101,14 +101,16 @@ python examples/auto_tracking_demo.py --camera 0 --port COM3 --color red
 
 ## 🌐 Web Control (no installation)
 
-Open [https://juxi-technology.github.io/2dof-camera-gimbal/](https://juxi-technology.github.io/2dof-camera-gimbal/) in desktop Chrome or Edge. The page talks to the CH343 serial board directly through Web Serial, and the camera, color detection and tracking all run in the browser. Nothing is installed and no data leaves the computer.
+Open [https://juxi-technology.github.io/2dof-camera-gimbal/](https://juxi-technology.github.io/2dof-camera-gimbal/) in desktop Chrome or Edge. The page talks to the CH343 serial board directly through Web Serial, and the camera, color / face / QR detection and tracking all run in the browser. Nothing is installed and no data leaves the computer.
 
 1. Plug in the gimbal (CH343) and the camera, then open the link.
 2. Click **Add port…** and pick the CH343 serial port.
 3. Click **Connect**.
-4. Use the **Manual** tab for sliders and Center, or the **Camera tracking** tab to pick a color, start the camera and lock a target.
+4. Use the **Manual** tab for sliders and Center, or the **Camera tracking** tab: choose Color, Face or QR mode, start the camera and lock a target.
 
-Web Serial only exists in Chromium browsers (desktop Chrome or Edge). Firefox and Safari show a read-only page: camera preview works, servo control does not. Calibration values are stored in this browser's localStorage from the Calibration tab. The tab lists the 7 steps: connect, release torque, record the center, record pan left/right and tilt up/down limits, then Save and center.
+Web Serial only exists in Chromium browsers (desktop Chrome or Edge). Firefox and Safari show a read-only page: camera preview works, servo control does not. Calibration values are stored in this browser's localStorage from the Calibration tab; the same tab can export and import `calibration.json` in the Python format. The tab lists the 7 steps: connect, release torque, record the center, record pan left/right and tilt up/down limits, then Save and center.
+
+Face detection uses MediaPipe BlazeFace (`web/models/blaze_face_short_range.tflite`, assets in `web/vendor/mediapipe/`); the Python version uses the OpenCV Haar cascade. QR detection uses jsQR (`web/vendor/jsQR.js`).
 
 The static site lives in `web/` and is published by `.github/workflows/pages.yml`.
 

@@ -110,7 +110,7 @@ h2:first-child { margin-top: 0; }
   border: 1px solid var(--line);
   border-radius: 0 10px 10px 10px;
 }
-.hidden { display: none; }
+.hidden { display: none !important; }
 .slider-row { margin: 14px 0; }
 .slider-row label {
   display: flex;
@@ -173,6 +173,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .cam-toolbar button.ghost { color: var(--muted); }
 .cam-toolbar button:disabled { opacity: 0.4; cursor: not-allowed; }
 .colors { display: flex; gap: 6px; }
+.modes { display: flex; gap: 6px; }
+.mode-btn.active { border-color: var(--accent); color: var(--accent); }
 .color-btn { display: inline-flex; align-items: center; gap: 5px; }
 .color-btn i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .color-btn[data-color="red"] i { background: #ff4d4f; }
