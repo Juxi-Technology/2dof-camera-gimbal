@@ -20,7 +20,6 @@
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const state = {
-    backend: "serial",
     serial: null,
     connected: false,
     torque: false,
@@ -98,16 +97,7 @@
   /* ---------------- serial ---------------- */
 
   async function refreshPorts(selectPort) {
-    if (state.backend === "http") {
-      const data = await IO.httpListPorts();
-      state.knownPorts.clear();
-      (data.ports || []).forEach((p) => {
-        state.knownPorts.set(p.device, { port: p.device, label: p.label || p.device });
-      });
-      renderPortOptions(selectPort, true);
-      return;
-    }
-    if (state.backend !== "serial" || !IO.supportsSerial()) return;
+    if (!IO.supportsSerial()) return;
     let ports = [];
     try {
       ports = await navigator.serial.getPorts();
@@ -119,34 +109,28 @@
       const d = IO.describePort(p, i);
       state.knownPorts.set(d.name, { port: p, label: d.label });
     });
-    renderPortOptions(selectPort, false);
-  }
-
-  function renderPortOptions(selectPort, autoSelect) {
     const sel = $("port-select");
     const prev = sel.value;
     sel.innerHTML = "";
     if (!state.knownPorts.size) {
       const o = document.createElement("option");
       o.value = "";
-      o.textContent = t(autoSelect ? "port.noneFound" : "port.none");
+      o.textContent = t("port.none");
       sel.appendChild(o);
-      return;
-    }
-    for (const [name, v] of state.knownPorts) {
-      const o = document.createElement("option");
-      o.value = name;
-      o.textContent = v.label;
-      sel.appendChild(o);
-    }
-    if (selectPort) {
+    } else {
       for (const [name, v] of state.knownPorts) {
-        if (v.port === selectPort) sel.value = name;
+        const o = document.createElement("option");
+        o.value = name;
+        o.textContent = v.label;
+        sel.appendChild(o);
       }
-    } else if (state.knownPorts.has(prev)) {
-      sel.value = prev;
-    } else if (autoSelect) {
-      sel.selectedIndex = 0;
+      if (selectPort) {
+        for (const [name, v] of state.knownPorts) {
+          if (v.port === selectPort) sel.value = name;
+        }
+      } else if (state.knownPorts.has(prev)) {
+        sel.value = prev;
+      }
     }
   }
 
@@ -161,8 +145,7 @@
   }
 
   async function connectGimbal() {
-    if (state.backend === "none" || state.connected || state.serial.connected) return;
-    if (state.backend === "serial" && !IO.supportsSerial()) return;
+    if (!IO.supportsSerial() || state.connected || state.serial.connected) return;
     const entry = state.knownPorts.get($("port-select").value);
     if (!entry) {
       setPortState(t("port.pick"));
@@ -863,7 +846,6 @@
   function refreshDynamicTexts() {
     updateConnBadge();
     if (state.camera.running) setCamState(t("cam.running"));
-    if (state.backend === "http") $("footer-text").textContent = t("footer.local");
     renderCalibration();
     renderActual();
     refreshPorts();
@@ -937,7 +919,8 @@
 
   /* ---------------- boot ---------------- */
 
-  async function init() {
+  function init() {
+    state.serial = new IO.GimbalSerial();
     state.controller = new TR.TrackingController({
       calibration: state.calibration,
       width: W,
@@ -962,16 +945,9 @@
     I18N.apply();
     bindEvents();
     refreshCameras();
-    state.backend = await IO.detectBackend();
-    state.serial =
-      state.backend === "http" ? new IO.HttpGimbalSerial() : new IO.GimbalSerial();
-    if (state.backend === "serial") {
+    if (IO.supportsSerial()) {
       refreshPorts();
       navigator.serial.addEventListener("disconnect", onSerialDisconnect);
-    } else if (state.backend === "http") {
-      $("btn-port-add").classList.add("hidden");
-      $("footer-text").textContent = t("footer.local");
-      refreshPorts();
     } else {
       $("serial-warning").classList.remove("hidden");
       $("btn-port-add").disabled = true;

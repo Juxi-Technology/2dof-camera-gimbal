@@ -1,3 +1,7 @@
+import os
+import shutil
+import tempfile
+
 import cv2
 from .base_detector import BaseDetector
 
@@ -7,9 +11,19 @@ class FaceDetector(BaseDetector):
         super().__init__()
         self.scale_factor = scale_factor
         self.min_neighbors = min_neighbors
-        
-        self.face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
-        
+
+        cascade = cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
+        # OpenCV's FileStorage cannot open non-ASCII paths on Windows, so load
+        # an ASCII temp copy when the project path contains non-ASCII text.
+        path = cascade
+        if not cascade.isascii():
+            tmp = os.path.join(tempfile.gettempdir(), 'haarcascade_frontalface_default.xml')
+            try:
+                shutil.copyfile(cascade, tmp)
+                path = tmp
+            except OSError:
+                pass
+        self.face_cascade = cv2.CascadeClassifier(path)
         if self.face_cascade.empty():
             raise Exception('Failed to load face cascade classifier')
 

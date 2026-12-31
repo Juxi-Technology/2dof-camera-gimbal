@@ -9,5 +9,5 @@ if not exist ".venv\Scripts\python.exe" (
   exit /b 1
 )
 
-".venv\Scripts\python.exe" host_app.py %*
+".venv\Scripts\python.exe" host_gui.py %*
 pause

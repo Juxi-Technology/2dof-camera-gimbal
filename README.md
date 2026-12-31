@@ -76,7 +76,7 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 ```
 
-On Windows, `setup_env.bat` does this automatically. Then `run_app.bat` starts the local host app (see below).
+On Windows, `setup_env.bat` does this automatically. Then `run_app.bat` starts the desktop host app (see below).
 
 ### 2. Find Available Devices
 
@@ -121,15 +121,14 @@ The static site lives in `web/` and is published by `.github/workflows/pages.yml
 
 ---
 
-## 🖥️ Local Host App (Windows, one click)
+## 🖥️ Desktop Host App (Windows, one click)
 
-`host_app.py` serves `web/` locally and bridges the page to the gimbal through pyserial, so the same control page works in any browser without Web Serial.
+`host_gui.py` is a native Tkinter window with the same layout and dark style as the web page: manual control, color / face / QR tracking, and calibration.
 
 1. Double-click `setup_env.bat` once. It creates a private virtual environment in `.venv` and installs `requirements.txt` inside it. Your global Python is not modified.
-2. Double-click `run_app.bat`. It starts `host_app.py` and opens `http://127.0.0.1:8765/` in the default browser.
-3. In the page, pick the COM port (CH343 is marked with ★) and click **Connect**.
+2. Double-click `run_app.bat`. A desktop window opens. Pick the COM port (CH343 is marked with ★) and click **Connect**.
 
-Options: `run_app.bat --port 9000`, or `python host_app.py --no-browser`.
+The desktop app pins `opencv-python<5` because OpenCV 5 removed the Haar face detector used by the Python face mode.
 
 ---
 
