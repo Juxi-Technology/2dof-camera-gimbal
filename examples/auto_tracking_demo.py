@@ -214,14 +214,18 @@ class AutoTrackingDemo:
             x, y, w, h = cand['box']
             clipped = x <= 0 or y <= 0 or x + w >= self.width or y + h >= self.height
             if clipped:
-                if y <= 0:
-                    cy = 0
-                if y + h >= self.height:
-                    cy = self.height - 1
-                if x <= 0:
-                    cx = 0
-                if x + w >= self.width:
-                    cx = self.width - 1
+                # A large close-up blob can touch an edge while its centroid is still a
+                # good aim point. Only small clipped blobs are pulled to the border.
+                if w < self.width / 2:
+                    if x <= 0:
+                        cx = 0
+                    if x + w >= self.width:
+                        cx = self.width - 1
+                if h < self.height / 2:
+                    if y <= 0:
+                        cy = 0
+                    if y + h >= self.height:
+                        cy = self.height - 1
             dist = (cx - lx)**2 + (cy - ly)**2
             if dist ** 0.5 > max_dist:
                 continue

@@ -289,13 +289,21 @@
         const [x, y, w, h] = cand.box;
         const clipped = x <= 0 || y <= 0 || x + w >= this.width || y + h >= this.height;
         if (clipped) {
-          if (y <= 0) cy = 0;
-          if (y + h >= this.height) cy = this.height - 1;
-          if (x <= 0) cx = 0;
-          if (x + w >= this.width) cx = this.width - 1;
+          // A large close-up blob can touch an edge while its centroid is still a
+          // good aim point. Only small clipped blobs are pulled to the border.
+          if (w < this.width / 2) {
+            if (x <= 0) cx = 0;
+            if (x + w >= this.width) cx = this.width - 1;
+          }
+          if (h < this.height / 2) {
+            if (y <= 0) cy = 0;
+            if (y + h >= this.height) cy = this.height - 1;
+          }
         }
-        const dist = Math.hypot(cx - lx, cy - ly);
-        if (dist > maxDist) continue;
+        const dx = cx - lx;
+        const dy = cy - ly;
+        const dist2 = dx * dx + dy * dy;
+        if (dist2 > maxDist * maxDist) continue;
         if (this.lockedSize && cand.size) {
           const ratio = cand.size / this.lockedSize;
           if (ratio > 2.5 || (ratio < 0.2 && !clipped)) continue;
@@ -304,7 +312,7 @@
           this.lockedSize && !clipped
             ? Math.abs(cand.size - this.lockedSize) / Math.max(this.lockedSize, cand.size, 1)
             : 0;
-        const score = dist * 0.7 + sizeDiff * 100000 * 0.3;
+        const score = dist2 * 0.7 + sizeDiff * 100000 * 0.3;
         if (score < bestScore) {
           bestScore = score;
           best = { ...cand, center: [cx, cy] };
