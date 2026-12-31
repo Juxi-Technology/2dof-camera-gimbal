@@ -320,6 +320,7 @@ class GimbalHostApp:
         self.gimbal = None
         self.controller = None
         self.connected = False
+        self.torque_on = False
         self.mode = "color"
         self.color = "red"
         self.color_detector = ColorDetector("red")
@@ -697,6 +698,7 @@ class GimbalHostApp:
             return
         gimbal = Gimbal(servo)
         gimbal.enable_all()
+        self.torque_on = True
         time.sleep(0.2)
         pan = gimbal.get_pan_pos()
         tilt = gimbal.get_tilt_pos()
@@ -758,17 +760,24 @@ class GimbalHostApp:
             self.conn_badge.config(text="未连接", bg="#2a1517", fg=DANGER)
 
     def _update_connected_ui(self, on):
+        if not on:
+            self.torque_on = False
         st = "normal" if on else "disabled"
-        for w in (self.btn_center, self.btn_torque_off, self.btn_torque_on, self.btn_cal_release):
+        for w in (self.btn_torque_off, self.btn_torque_on, self.btn_cal_release):
             w.config(state=st)
-        self.pan_scale.set_enabled(on)
-        self.tilt_scale.set_enabled(on)
         for b in self.cal_rec_buttons.values():
             b.config(state=st)
+        self._refresh_motion_controls()
         self.btn_connect.config(state="disabled" if on else "normal")
         self.btn_disconnect.config(state="normal" if on else "disabled")
         self.btn_port_refresh.config(state="disabled" if on else "normal")
         self.port_combo.config(state="disabled" if on else "readonly")
+
+    def _refresh_motion_controls(self):
+        motion = self.connected and self.torque_on
+        self.btn_center.config(state="normal" if motion else "disabled")
+        self.pan_scale.set_enabled(motion)
+        self.tilt_scale.set_enabled(motion)
 
     def _poll(self):
         if self.connected and self.gimbal is not None:
@@ -840,7 +849,7 @@ class GimbalHostApp:
         except Exception:
             return
         (self.pan_val if axis == "pan" else self.tilt_val).config(text=str(v))
-        if self._syncing or not self.connected or self.controller is None or self.gimbal is None:
+        if self._syncing or not self.connected or not self.torque_on or self.controller is None or self.gimbal is None:
             return
         if self.tracker.active:
             self.stop_tracking()
@@ -852,7 +861,7 @@ class GimbalHostApp:
             self.gimbal.tilt_to(v, time_ms=200)
 
     def center_gimbal(self):
-        if not self.connected or self.gimbal is None:
+        if not self.connected or not self.torque_on or self.gimbal is None:
             return
         self.stop_tracking()
         pan_mid = self.calibration["pan"]["mid"]
@@ -868,6 +877,8 @@ class GimbalHostApp:
             return
         if on:
             self.gimbal.enable_all()
+            self.torque_on = True
+            self._refresh_motion_controls()
             self.port_state.config(text="扭矩已使能")
             pan = self.gimbal.get_pan_pos()
             tilt = self.gimbal.get_tilt_pos()
@@ -875,8 +886,10 @@ class GimbalHostApp:
                 self.controller.set_current_positions(pan, tilt)
             self._sync_sliders()
         else:
-            self.gimbal.disable_all()
             self.stop_tracking()
+            self.gimbal.disable_all()
+            self.torque_on = False
+            self._refresh_motion_controls()
             self.port_state.config(text="扭矩已释放，可用手掰动云台")
 
     # ------------------------------------------------------------------ camera & tracking
@@ -1077,6 +1090,9 @@ class GimbalHostApp:
             return
         if not self.camera_running:
             self.set_cam_msg("请先启动摄像头")
+            return
+        if not self.torque_on:
+            self.set_cam_msg("请先使能力矩")
             return
         if not self.tracker.start(self.last_candidates):
             self.set_cam_msg("画面里没有检测到目标")

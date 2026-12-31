@@ -247,11 +247,14 @@
 
   async function setTorque(on) {
     if (!state.connected) return;
+    if (!on) stopTracking();
     await state.serial.enableTorque(PAN_ID, on);
     await state.serial.enableTorque(TILT_ID, on);
     state.torque = on;
+    $("pan-slider").disabled = !on;
+    $("tilt-slider").disabled = !on;
+    $("btn-center").disabled = !on;
     if (!on) {
-      stopTracking();
       setPortState(t("port.torqueOff"));
     } else {
       const pan = await state.serial.readPosition(PAN_ID);
@@ -315,7 +318,7 @@
   }
 
   function manualMove(axis, value) {
-    if (!state.connected) return;
+    if (!state.connected || !state.torque) return;
     if (state.tracker.active) stopTracking();
     if (axis === PAN_ID) {
       state.controller.setCurrentPositions(value, state.controller.currentTilt);
@@ -327,7 +330,7 @@
   }
 
   function centerGimbal() {
-    if (!state.connected) return;
+    if (!state.connected || !state.torque) return;
     stopTracking();
     state.controller.returnToCenter();
     syncSliders();
@@ -587,6 +590,10 @@
     }
     if (!state.camera.running) {
       setCamMsg(t("cam.needCamera"));
+      return;
+    }
+    if (!state.torque) {
+      setCamMsg(t("cam.needTorque"));
       return;
     }
     if (state.mode === "face" && !state.face.detector) {
