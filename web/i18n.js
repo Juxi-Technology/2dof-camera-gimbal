@@ -14,6 +14,7 @@
       "port.connect": "连接",
       "port.disconnect": "断开",
       "port.none": "尚未添加串口",
+      "port.noneFound": "未发现串口",
       "port.pick": "请先选择串口",
       "port.opening": "正在连接…",
       "port.connected": "已连接",
@@ -116,6 +117,8 @@
       "cal.msgImportFail": "导入失败：文件格式不对",
       "footer.text":
         "需要桌面版 Chrome 或 Edge。页面通过 Web Serial 直接连接 CH343 串口，数据不出本机。",
+      "footer.local":
+        "本地上位机模式：串口通过本机 Python 服务连接，任意现代浏览器均可使用。",
     },
     en: {
       "app.title": "2-DOF Camera Gimbal Web Control",
@@ -129,6 +132,7 @@
       "port.connect": "Connect",
       "port.disconnect": "Disconnect",
       "port.none": "No port added",
+      "port.noneFound": "No serial ports found",
       "port.pick": "Select a port first",
       "port.opening": "Connecting…",
       "port.connected": "Connected",
@@ -231,6 +235,8 @@
       "cal.msgImportFail": "Import failed: invalid file",
       "footer.text":
         "Desktop Chrome or Edge required. The page talks to the CH343 serial port directly over Web Serial. No data leaves this computer.",
+      "footer.local":
+        "Local host mode: the serial port is bridged by the local Python service, so any modern browser works.",
     },
   };
 

@@ -69,9 +69,14 @@ A 2-degree-of-freedom camera gimbal control project with automatic tracking for 
 
 ### 1. Install Dependencies
 
+Use a virtual environment so the packages do not pollute your global Python:
+
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
 ```
+
+On Windows, `setup_env.bat` does this automatically. Then `run_app.bat` starts the local host app (see below).
 
 ### 2. Find Available Devices
 
@@ -113,6 +118,18 @@ Web Serial only exists in Chromium browsers (desktop Chrome or Edge). Firefox an
 Face detection uses MediaPipe BlazeFace (`web/models/blaze_face_short_range.tflite`, assets in `web/vendor/mediapipe/`); the Python version uses the OpenCV Haar cascade. QR detection uses jsQR (`web/vendor/jsQR.js`).
 
 The static site lives in `web/` and is published by `.github/workflows/pages.yml`.
+
+---
+
+## 🖥️ Local Host App (Windows, one click)
+
+`host_app.py` serves `web/` locally and bridges the page to the gimbal through pyserial, so the same control page works in any browser without Web Serial.
+
+1. Double-click `setup_env.bat` once. It creates a private virtual environment in `.venv` and installs `requirements.txt` inside it. Your global Python is not modified.
+2. Double-click `run_app.bat`. It starts `host_app.py` and opens `http://127.0.0.1:8765/` in the default browser.
+3. In the page, pick the COM port (CH343 is marked with ★) and click **Connect**.
+
+Options: `run_app.bat --port 9000`, or `python host_app.py --no-browser`.
 
 ---
 
@@ -202,9 +219,7 @@ blob that flickers between one merged region and several split regions no
 longer moves the lock point. Candidates farther than a time-expanding gate
 (90 px, growing 300 px/s up to 400 px) from the last accepted position, or more
 than 2.5x larger / 5x smaller than the locked size, are ignored, and tracking
-stops if the target is lost for 2 s. Edge-clipped candidates are pulled as if
-centered on the frame border, which keeps their measurement stable while they
-are partially outside the frame.
+stops if the target is lost for 2 s. Small edge-clipped candidates (box under half the frame) are pulled as if centered on the frame border, which keeps their measurement stable while they are partially outside the frame. Larger close-up blobs keep their centroid even when they touch an edge.
 
 ---
 
